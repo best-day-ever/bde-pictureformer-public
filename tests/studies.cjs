@@ -6,25 +6,21 @@ const path = require('node:path');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
 const root = path.resolve(__dirname, '../docs');
-const sizes = {light:[2048,1080], shop:[2160,1080], machine:[1920,800], shanghai:[2304,1296]};
+const sources = require('../docs/plates/sources.json');
 
-function verifyCrop(key, {x,y,w,h,plate,border,digest}) {
-  const [width,height] = sizes[plate];
-  const exr = fs.readFileSync(path.join(root,'plates',plate+'.exr'));
-  const stride = 8 + width*6, first = exr.length - stride*height;
+function verifyCrop(key, {x,y,w,h,plate,border,digest,cfa,black,scale}) {
+  const {crop} = sources[plate];
+  assert.deepEqual([cfa,black,scale], [sources[plate].cfa,sources[plate].black,sources[plate].scale]);
+  const raw = fs.readFileSync(path.join(root,'plates',plate+'.raw'));
   const bytes = fs.readFileSync(path.join(root,'studies',key+'.bin'));
-  assert.equal(bytes.length, (w+2*border)*(h+2*border)*6);
+  const step = border ? 1 : 2;
+  const stride = 2 * (step*w + 2*border);
+  const rows = step*h + 2*border;
+  assert.equal(bytes.length, stride*rows);
   assert.equal(createHash('sha256').update(bytes).digest('hex'), digest);
-  let cursor = 0;
-  for (let row=y-border; row<y+h+border; row++) {
-    const start = first+row*stride;
-    assert.equal(exr.readInt32LE(start),row);
-    for (let col=x-border; col<x+w+border; col++) {
-      for (let c=2; c>=0; c--) {
-        assert.equal(bytes.readUInt16LE(cursor),exr.readUInt16LE(start+8+2*(c*width+col)));
-        cursor+=2;
-      }
-    }
+  for (let row=0; row<rows; row++) {
+    const start = 2*((step*y-border+row)*crop[2]+step*x-border);
+    assert.ok(bytes.subarray(row*stride,(row+1)*stride).equals(raw.subarray(start,start+stride)));
   }
 }
 
@@ -43,8 +39,8 @@ async function run() {
         return r.fulfill({path:path.join(root,name)});
       });
       // A damaged crop must never enter the viewer. Retrying gets clean data.
-      await page.route('**/skyline.bin', r => {
-        const data = fs.readFileSync(path.join(root,'studies/skyline.bin'));
+      await page.route('**/market.bin', r => {
+        const data = fs.readFileSync(path.join(root,'studies/market.bin'));
         data[8] ^= 1;
         return r.fulfill({body:data});
       }, {times:1});
@@ -57,7 +53,7 @@ async function run() {
       verifyCrop(key, info);
       const group = page.locator('#'+key);
       await group.scrollIntoViewIfNeeded();
-      if (key==='skyline' && !process.argv[2]) {
+      if (key==='market' && !process.argv[2]) {
         await group.locator('.study-loader button').click();
       }
       const frame = group.locator('.study-frame');
@@ -82,11 +78,11 @@ async function run() {
       })));
       const original = await imageDigest();
       assert.notDeepEqual(original[0],original[1],key);
-      if (key==='eyepiece') {
+      if (key==='tube') {
         const spot = await group.locator('.spot span').evaluateAll(nodes=>nodes.map(el=>el.textContent.match(/\d+/g).map(Number)));
-        assert.deepEqual(spot,[[253,219,194],[253,218,145]]);
+        assert.deepEqual(spot,[[207,180,32],[207,180,7]]);
       }
-      if (key==='leds'||key==='eyepiece') {
+      if (key==='detail'||key==='tube') {
         await group.getByRole('checkbox').check();
         await settled();
         const alternate = await imageDigest();
@@ -111,9 +107,9 @@ async function run() {
       assert.equal(await group.evaluate(e => e.scrollWidth<=e.clientWidth),true);
     }
     if (url.startsWith('file:')) assert.deepEqual(requests,[]);
-    assert(!requests.some(r=>/\.exr|raw\.githubusercontent/.test(r)));
+    assert(!requests.some(r=>/\.exr|\.raw$|raw\.githubusercontent/.test(r)));
     assert.deepEqual(errors,[]);
-    console.log('Five exact EXR crops, split controls, signed samples, demosaic options, exposure and navigation passed.');
+    console.log('Five exact Bayer crops, split controls, signed samples, demosaic options, exposure and navigation passed.');
   } finally { await browser.close(); }
 }
 run().catch(e=>{ console.error(e); process.exitCode=1; });

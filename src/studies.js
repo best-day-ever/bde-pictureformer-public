@@ -1,15 +1,10 @@
-// The crops carry the original interleaved little-endian half-float samples.
+// Each crop is a little-endian uint16 mosaic copied from the original RAW.
 // Keep the two canvases registered. Moving the wipe never rerenders the scene.
 document.addEventListener('DOMContentLoaded', () => {
-  const values = Float32Array.from({length:65536}, (_, bits) => {
-    const exponent = (bits >>> 10) & 31, fraction = bits & 1023;
-    return (bits & 32768 ? -1 : 1) * (exponent ? (1 + fraction / 1024) * 2 ** (exponent - 15) : fraction * 2 ** -24);
-  });
-
   async function samples(key, file) {
     const {w,h,border,inline,digest} = studies[key];
-    const width = w + 2 * border, height = h + 2 * border;
-    const expectedSize = width * height * 6;
+    const width = border ? w + 2 * border : 2*w, height = border ? h + 2 * border : 2*h;
+    const expectedSize = width * height * 2;
     let bytes;
     if (inline) {
       bytes = Uint8Array.from(atob(inline), ch => ch.charCodeAt(0)).buffer;
@@ -27,13 +22,21 @@ document.addEventListener('DOMContentLoaded', () => {
       throw new Error('Unexpected image data');
     }
     const data = new DataView(bytes);
-    const raw = new Float32Array(width * height * 3);
-    for (let i=0; i<raw.length; i++) raw[i] = values[data.getUint16(2*i,true)];
-    if (!border) return {original:raw};
+    const source = studies[key];
+    if (!border) return {original:cameraRGB(data, w, h, source)};
+    // Real RGGB sites with a two-photosite border for the 5×5 filters.
+    const raw = new Float32Array(width * height);
     const original = new Float32Array(w*h*3);
-    for (let y=0; y<h; y++) {
-      const start = ((y+border)*width+border)*3;
-      original.set(raw.subarray(start,start+w*3), y*w*3);
+    for (let y=0; y<height; y++) {
+      for (let x=0; x<width; x++) {
+        const i = y*width+x;
+        const black = source.black[(y%2)*2 + x%2];
+        raw[i] = (data.getUint16(i*2,true) - black) / source.scale;
+        if (x>=border && x<w+border && y>=border && y<h+border) {
+          const j = ((y-border)*w+x-border)*3;
+          original[j] = original[j+1] = original[j+2] = raw[i];
+        }
+      }
     }
     return {original, bilinear:studyDemosaic(raw,width,height,'bilinear'),
             mhc:studyDemosaic(raw,width,height,'mhc')};
@@ -90,8 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const current = ++revision;
       const ev = exposure.valueAsNumber, gain = 2 ** ev;
       const alternate = option.checked;
-      const clip = key === 'eyepiece';
-      const left = key === 'leds' && !alternate ? images.bilinear : images.original;
+      const clip = key === 'tube';
+      const left = key === 'detail' && !alternate ? images.bilinear : images.original;
       const right = images.mhc || images.original;
       reading.value = (ev>0?'+':'')+ev+' EV';
       frame.setAttribute('aria-busy','true');
@@ -107,13 +110,13 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let x=0; x<w; x++) {
           const pixel = y*w+x, i = pixel*3, j = pixel*4;
           const r=left[i], g=left[i+1], b=left[i+2];
-          const picture = pf(right[i],right[i+1],right[i+2], ev,1,.14,.35,2,0,0);
+          const picture = pf(right[i],right[i+1],right[i+2], ev,1,.14,.35,0,0,0);
           let comparison;
           if (key === 'backlight') comparison = acesSDR(r*gain,g*gain,b*gain);
           else if (clip && alternate) comparison = Math.min(r,g,b)<0 ? [1,.15,.65] : picture;
-          else if (clip) comparison = pf(Math.max(r,0),Math.max(g,0),Math.max(b,0),ev,1,.14,.35,2,0,0);
-          else if (key === 'leds') comparison = pf(r,g,b,ev,1,.14,.35,2,0,0);
-          else comparison = pf(r,g,b,ev,1,0,0,2,0,0);
+          else if (clip) comparison = pf(Math.max(r,0),Math.max(g,0),Math.max(b,0),ev,1,.14,.35,0,0,0);
+          else if (key === 'detail') comparison = pf(r,g,b,ev,1,.14,.35,0,0,0);
+          else comparison = pf(r,g,b,ev,1,0,0,0,0,0);
           for (let c=0; c<3; c++) {
             result[0].data[j+c] = displayByte(comparison[c]);
             result[1].data[j+c] = displayByte(picture[c]);

@@ -1,0 +1,130 @@
+{
+  "neon": {
+    "camera": "Sony α6000",
+    "credit": "Sascha Eden",
+    "url": "https://discuss.pixls.us/t/neon-staircase-toilet-sign/33920",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Visible Bayer mosaic rotated upright as needed and cropped on even-aligned site boundaries. Original photosite counts stored as row-major little-endian unsigned 16-bit integers.",
+    "rawFile": "33920.ARW",
+    "rawSHA256": "5e07d7bc1f6b01e7081fe783ec04c2b5817231590c00a6ba2e449c85d20a697d",
+    "crop": [
+      480,
+      1560,
+      3072,
+      2560
+    ],
+    "turns": 1,
+    "cfa": "GBRG",
+    "black": [
+      512,
+      512,
+      512,
+      512
+    ],
+    "white": [
+      15360,
+      15360,
+      15360,
+      15360
+    ],
+    "scale": 15871,
+    "atWhite": 30801,
+    "digest": "8ffc443f9c313a1fceb56d31d08e178a8091c3b6fc9842f56a053bfe6f7a72c8"
+  },
+  "seoul": {
+    "camera": "Sony α7R III",
+    "credit": "lucas facó",
+    "url": "https://discuss.pixls.us/t/an-alley-at-seoul/53031",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Visible Bayer mosaic rotated upright as needed and cropped on even-aligned site boundaries. Original photosite counts stored as row-major little-endian unsigned 16-bit integers.",
+    "rawFile": "53031.arw",
+    "rawSHA256": "b535ad9faff1e6f1492b0651244b837e00f9e952739ed968aff2f446bd3c052d",
+    "crop": [
+      1780,
+      1540,
+      3456,
+      3456
+    ],
+    "turns": 1,
+    "cfa": "GBRG",
+    "black": [
+      512,
+      512,
+      512,
+      512
+    ],
+    "white": [
+      15360,
+      15360,
+      15360,
+      15360
+    ],
+    "scale": 15871,
+    "atWhite": 138966,
+    "digest": "081d75c90db09f81b730b7548f9e565c0afbddd0d9d3e191d626f29a4cd8cf30"
+  },
+  "leaves": {
+    "camera": "Nikon D610",
+    "credit": "Daniel “koolfy” Faucon",
+    "url": "https://discuss.pixls.us/t/play-raw-tree-leaves-under-a-very-nasty-blue-led-lighting/18226",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Visible Bayer mosaic rotated upright as needed and cropped on even-aligned site boundaries. Original photosite counts stored as row-major little-endian unsigned 16-bit integers.",
+    "rawFile": "18226.NEF",
+    "rawSHA256": "0aefe06cf49e1884da6d6f15c7dc12180f742ef63c0b7f0295ab6e8b509ea6bd",
+    "crop": [
+      1412,
+      180,
+      3456,
+      2592
+    ],
+    "turns": 0,
+    "cfa": "RGGB",
+    "black": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "white": [
+      15311,
+      15311,
+      15311,
+      15311
+    ],
+    "scale": 16383,
+    "atWhite": 1666,
+    "digest": "11ed6404889870601a4a22dbe80bef5e6f418d5393515182fde7358434f380a1"
+  },
+  "plumage": {
+    "camera": "Canon EOS 90D",
+    "credit": "Raghu (rmishra)",
+    "url": "https://discuss.pixls.us/t/dealing-with-blue-background/56054",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Visible Bayer mosaic rotated upright as needed and cropped on even-aligned site boundaries. Original photosite counts stored as row-major little-endian unsigned 16-bit integers.",
+    "rawFile": "56054.CR3",
+    "rawSHA256": "7969a61a743ccd40335007ae23e8ea5faa7eb8b62e1a84f3cf5021d82f12fd1a",
+    "crop": [
+      1552,
+      1420,
+      4096,
+      3072
+    ],
+    "turns": 0,
+    "cfa": "RGGB",
+    "black": [
+      2048,
+      2047,
+      2048,
+      2048
+    ],
+    "white": [
+      10852,
+      10852,
+      10852,
+      10852
+    ],
+    "scale": 14335,
+    "atWhite": 19,
+    "digest": "1b17bca5dd41d8f94b41dcb0ef4ff6881d2a04b123a91f4a6f1251f4f9873fd4"
+  }
+}

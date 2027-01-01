@@ -10,7 +10,7 @@ async function run() {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   const server = require('node:http').createServer((req,res) => {
     const name = new URL(req.url,'http://localhost').pathname.slice('/pictureformer/'.length);
-    if (!['index.html','why.html',cube,'plates/light.exr'].includes(name) &&
+    if (!['index.html','why.html',cube,'plates/neon.raw'].includes(name) &&
         !/^studies\/[a-z]+\.bin$/.test(name)) return res.writeHead(404).end();
     res.setHeader('Content-Type',name.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream');
     fs.createReadStream(path.join(root,name)).pipe(res);
@@ -36,7 +36,7 @@ async function run() {
       await page.click('#retry');
     }
     await page.waitForSelector('#wiper');
-    const settle = () => page.waitForFunction(()=>currentPlate==='light' && ready('spektrafilm') &&
+    const settle = () => page.waitForFunction(()=>currentPlate==='neon' && ready('spektrafilm') &&
       renderPanels.every(p=>p.drawn===frameKey(p.id, settings())));
     await settle();
     assert.deepEqual(await page.evaluate(()=>[view,...pair]),['wipe','pf','spektrafilm']);
@@ -70,20 +70,20 @@ async function run() {
     if (!process.argv[2]) {
       const file = require('node:url').pathToFileURL(path.join(root,'index.html'));
       const priorRequests = requests.length;
-      await page.goto(file.href + '?wipe=pf-spektrafilm#light');
+      await page.goto(file.href + '?wipe=pf-spektrafilm#neon');
       await page.waitForSelector('#film-file');
       await page.setInputFiles('#film-file',{name:'wrong.cube',mimeType:'text/plain',buffer:Buffer.from('bad')});
       await page.waitForFunction(()=>failedTables.has('spektrafilm'));
       assert.equal(await page.isVisible('#download-spektrafilm'),false);
       await page.setInputFiles('#film-file',path.join(root,cube));
-      await page.setInputFiles('#plate-file',path.join(root,'plates/light.exr'));
+      await page.setInputFiles('#plate-file',path.join(root,'plates/neon.raw'));
       await settle();
       assert.deepEqual(await centre(),before);
       assert.equal(await page.isVisible('#film-file'),false);
       assert.equal(requests.length,priorRequests);
     }
     assert.deepEqual(errors,[]);
-    console.log('500T / 2383 article link, Lamplight wipe, swap, eight widths and byte-exact download passed.',before);
+    console.log('500T / 2383 article link, Neon wipe, swap, eight widths and byte-exact download passed.',before);
   } finally {
     if (server.listening) server.close();
     await browser.close();

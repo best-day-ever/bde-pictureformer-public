@@ -78,7 +78,11 @@ class Ports(unittest.TestCase):
             exe = Path(tmp)/"test"
             subprocess.run(["c++","-std=c++17",str(src),"-o",str(exe)],check=True)
             data = "".join(" ".join(map(str,row))+"\n" for row in inputs)
-            out = subprocess.check_output([str(exe)],input=data,text=True)
+            # A large input pipe and the driver's stdout can both block on macOS.
+            with tempfile.TemporaryFile(mode="w+t", dir=tmp) as stream:
+                stream.write(data)
+                stream.seek(0)
+                out = subprocess.check_output([str(exe)], stdin=stream, text=True)
         rgb = np.fromstring(out,sep=" ").reshape(-1,6)
         for label, actual in [("DCTL",rgb[:,:3]), ("Nuke",rgb[:,3:])]:
             print(label, len(inputs), "samples, maximum error", np.max(abs(actual-expected)))

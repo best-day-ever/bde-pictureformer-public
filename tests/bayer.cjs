@@ -17,44 +17,31 @@ const pixel = (output, width, x, y) => {
   return Array.from(output.subarray(start, start + 3));
 };
 
-test('preserves every measured sample and ignores the two unmeasured channels', () => {
+test('preserves every measured value on the original filter plane', () => {
   const width = 8, height = 10;
-  const rgb = new Float32Array(width * height * 3);
-  const measuredOnly = new Float32Array(rgb.length).fill(NaN);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const start = (y * width + x) * 3;
-      rgb.set([x / 8 - y / 2, y / 4 - x / 2, x / 4 + y / 8], start);
-      const measured = start + measuredChannel(x, y);
-      measuredOnly[measured] = rgb[measured];
-    }
-  }
-  const inputBefore = rgb.slice();
+  const mosaic = Float32Array.from({length:width*height}, (_, i) => (i-12)/8);
+  const inputBefore = mosaic.slice();
   for (const method of ['bilinear', 'mhc']) {
-    const output = studyDemosaic(rgb, width, height, method);
-    assert.ok(output instanceof Float32Array);
+    const output = studyDemosaic(mosaic, width, height, method);
     assert.equal(output.length, (width - 4) * (height - 4) * 3);
-    assert.ok(output.every(Number.isFinite));
-    assert.deepEqual(output, studyDemosaic(measuredOnly, width, height, method));
-    for (let y = 2; y < height - 2; y++) {
-      for (let x = 2; x < width - 2; x++) {
-        const channel = measuredChannel(x, y);
-        assert.equal(pixel(output, width, x, y)[channel], rgb[(y * width + x) * 3 + channel]);
+    for (let y=2; y<height-2; y++) {
+      for (let x=2; x<width-2; x++) {
+        assert.equal(pixel(output,width,x,y)[measuredChannel(x,y)], mosaic[y*width+x]);
       }
     }
   }
-  assert.deepEqual(rgb, inputBefore);
+  assert.deepEqual(mosaic, inputBefore);
 });
 
 test('reconstructs a uniform field with signed values and highlight headroom', () => {
   const width = 6, height = 8;
-  const rgb = new Float32Array(width * height * 3);
+  const mosaic = new Float32Array(width * height);
   const expected = new Float32Array((width - 4) * (height - 4) * 3);
   const color = [-0.5, 0.125, 3];
-  for (let index = 0; index < rgb.length; index += 3) rgb.set(color, index);
+  for (let i=0; i<mosaic.length; i++) mosaic[i] = color[measuredChannel(i%width, Math.floor(i/width))];
   for (let index = 0; index < expected.length; index += 3) expected.set(color, index);
   for (const method of ['bilinear', 'mhc']) {
-    assert.deepEqual(studyDemosaic(rgb, width, height, method), expected);
+    assert.deepEqual(studyDemosaic(mosaic, width, height, method), expected);
   }
 });
 
@@ -101,10 +88,10 @@ test('reconstructs every Bayer phase with the expected impulse response', () => 
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
           const sampleX = x + dx, sampleY = y + dy;
-          const rgb = new Float32Array(width * height * 3);
-          rgb[(sampleY * width + sampleX) * 3 + measuredChannel(sampleX, sampleY)] = 16;
+          const mosaic = new Float32Array(width * height);
+          mosaic[sampleY * width + sampleX] = 16;
           const expected = kernels.map(kernel => kernel.find(([kx, ky]) => kx === dx && ky === dy)?.[2] ?? 0);
-          assert.deepEqual(pixel(studyDemosaic(rgb, width, height, method), width, x, y), expected,
+          assert.deepEqual(pixel(studyDemosaic(mosaic, width, height, method), width, x, y), expected,
             `${method} at (${x}, ${y}) with sample offset (${dx}, ${dy})`);
         }
       }
@@ -115,9 +102,9 @@ test('reconstructs every Bayer phase with the expected impulse response', () => 
 test('reproduces the article example for green at a red site', () => {
   // src/why.html shows the centre and its eight relevant neighbours.
   const width = 6, height = 6;
-  const rgb = new Float32Array(width * height * 3);
+  const mosaic = new Float32Array(width * height);
   const sample = (x, y, value) => {
-    rgb[(y * width + x) * 3 + measuredChannel(x, y)] = value;
+    mosaic[y * width + x] = value;
   };
   for (const [x, y] of [[2, 0], [0, 2], [4, 2], [2, 4]]) sample(x, y, 0.20);
   sample(2, 1, 0.20);
@@ -126,8 +113,8 @@ test('reproduces the article example for green at a red site', () => {
   sample(2, 3, 0.40);
   for (const [red, expected] of [[0, 0.20], [0.20, 0.30], [0.60, 0.50], [1, 0.70]]) {
     sample(2, 2, red);
-    const bilinearGreen = studyDemosaic(rgb, width, height, 'bilinear')[1];
-    const mhcGreen = studyDemosaic(rgb, width, height, 'mhc')[1];
+    const bilinearGreen = studyDemosaic(mosaic, width, height, 'bilinear')[1];
+    const mhcGreen = studyDemosaic(mosaic, width, height, 'mhc')[1];
     assert.ok(Math.abs(bilinearGreen - 0.30) < 1e-7);
     assert.ok(Math.abs(mhcGreen - expected) < 1e-7, `centre red ${red}`);
   }

@@ -1,14 +1,14 @@
 # Comparing display transforms
 
-Open [Pictureformer and ACES 2.0 on Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-aces#light). Drag the line across the cheek and the lamp. Raise Exposure together, then try the same pair on the RGB wedge. Check whether a highlight stays distinct from a neighbouring surface, where each channel stops changing and how the hue travels toward white.
+Open [Pictureformer and ACES 2.0 on Neon](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-aces#neon). Drag the line across a tube and its halo. Raise Exposure together, then try the same pair on the RGB wedge. Check whether a highlight stays distinct from a neighbouring surface, where each channel stops changing and how the hue travels toward white.
 
 Choose A from the menu and B from the buttons. **A** and **B** show either frame alone. **W** opens the wipe, **X** swaps the two transforms and **Compare** places them side by side. With the divider focused, use Left and Right for 1% steps, Shift for 10%, Home and End for the extremes. Double-click to centre it. With an image focused, the arrows move the pixel probe instead. At 1:1, scrolling either side pans both.
 
-On the hosted playground the wipe URL records the pair, exposure and selected EXR. Formation controls, synthetic subjects, zoom and divider position are local to the session. Wait for the refining indicator to disappear before comparing individual pixels.
+On the hosted playground the wipe URL records the pair, exposure and selected Bayer crop. Formation controls, synthetic subjects, zoom and divider position are local to the session. Wait for the refining indicator to disappear before comparing individual pixels.
 
 ## What the two sides receive
 
-Both sides start with the same signed linear samples and the same gain of 2 raised to Exposure. Each side runs its own transform once. Origin defines the source primaries. The external references use a direct D65 matrix from those primaries to their expected linear input. For Sensor RGB and untagged Shanghai only, the viewer explicitly marks a linear Rec.709 assumption for the external views. This is a visual experiment. Those sources carry no measured camera characterisation.
+Both sides start with the same signed linear samples and the same gain of 2 raised to Exposure. Each side runs its own transform once. Origin defines the source primaries. The external references use a direct D65 matrix from those primaries to their expected linear input. For the Bayer crops, Sensor RGB and uncharacterised local inputs, the viewer explicitly marks a linear Rec.709 assumption for the external views. This is a visual experiment. Those sources carry no measured camera characterisation.
 
 **Pictureformer** still defaults to Direct. **Pictureformer (Mix Off)** runs the same model with zero Record Mix, Flight and Local mix. Look, Form in and Inspect belong to these two paths. The comparison transforms ignore those controls. Their inputs never pass through Pictureformer. AP1 and AP0 operations inside the ACES reference stay inside that comparison. The host nodes and four exported LUTs retain the Direct model.
 
@@ -23,11 +23,11 @@ The standard viewer includes ACES and spektrafilm. The remaining rows document m
 | [T-CAM v3](https://github.com/RolandVyens/AIO-OCIO/tree/792d6a55432531c6946a9d6aea5afdeb7f8bf040/TCAMv3) | AIO-OCIO's Rec.1886 port of the [FilmLight](https://www.filmlight.ltd.uk/support/customer-login/colourspaces/colourspaces.php) transform. E-Gamut 2 → inverse of the 1,024-entry T-Log decoding table → 64³ display table → 2.2 to 2.4 power conversion. Native Baselight parity is unverified. |
 | [spektrafilm](https://github.com/andreavolpato/spektrafilm) | Kodak VISION3 500T → Kodak 2383. The 65³ LUT accepts AWG4 LogC4 and delivers Rec.709 BT.1886. [Settings and limitations](#a-negative-and-a-print) appear below. |
 
-The browser uses tetrahedral interpolation for each 3D LUT and clamps coordinates at the LUT faces. Probes report the unexposed input and both previews as 8-bit sRGB. The views convert the Rec.709 gamma 2.4 results to sRGB for the browser. The neutral surround changes the context without changing any samples. Differences in middle grey and peak behaviour are intentionally visible. There is no per-view exposure matching.
+The browser uses tetrahedral interpolation for each 3D LUT and clamps coordinates at the LUT faces. Probes report unexposed input values separately from the two 8-bit sRGB previews. The views convert the Rec.709 gamma 2.4 results to sRGB for the browser. The neutral surround changes the context without changing any samples. Differences in middle grey and peak behaviour are intentionally visible. There is no per-view exposure matching.
 
 ## A negative and a print
 
-[Wipe Pictureformer against spektrafilm on Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-spektrafilm#light). Look at the highlight on the forehead as it approaches the lampshade in brightness. Try a neutral patch too. The renderings put middle grey in different places.
+[Wipe Pictureformer against spektrafilm on Neon](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-spektrafilm#neon). Look at the white core of the tube and the blue light beside it. Try a neutral patch too. The renderings put middle grey in different places.
 
 The browser uses [one combined 65³ LUT](../docs/spektrafilm/500T-2383_LogC4_Rec709.cube) derived from [spektrafilm by Andrea Volpato](https://github.com/andreavolpato/spektrafilm), licensed [CC BY-SA 4.0](../docs/spektrafilm/SPEKTRAFILM_LICENSE.txt). Best Day Ever [generated the table and added attribution](../docs/spektrafilm/CHANGELOG.txt). This comparison asset is separate from the four Pictureformer contrast LUTs. Use full-range AWG4 LogC4 as its input, then view the result directly on a Rec.709 gamma 2.4 display. Applying another display transform would render it twice.
 
@@ -62,7 +62,7 @@ Unity exposure gain and the stock LUT Creator settings were used, including xy i
 
 We compared tetrahedral OCIO interpolation against the same spektrafilm pipeline in LUT mode, before browser encoding. A fixed sample of 4,096 LogC4 grid points agreed within 0.00000003 per channel. Interpolation between points is a separate source of error.
 
-For each EXR, sample every 16th row and column from the top left at 0 and +2 EV. Convert linear Rec.709 to AWG4, encode LogC4 and clamp to the unit cube on both paths. For the direct evaluation decode those coordinates, run from `rgb_in` to `rgb_out` and encode Rec.709 BT.1886. The table shows absolute differences in gamma-encoded channels on a 0–1 scale. For Shanghai we used the viewer’s Rec.709 assumption.
+The following historical interpolation check used the five processed RGB files in [the earlier release](https://github.com/best-day-ever/bde-pictureformer-public/tree/745c3d9892914158192f303af7631bf9b7011da3/docs/plates). It does not measure the new Bayer samples. For each EXR, sample every 16th row and column from the top left at 0 and +2 EV. Convert linear Rec.709 to AWG4, encode LogC4 and clamp to the unit cube on both paths. For the direct evaluation decode those coordinates, run from `rgb_in` to `rgb_out` and encode Rec.709 BT.1886. The table shows absolute differences in gamma-encoded channels on a 0–1 scale. For Shanghai we used the viewer’s Rec.709 assumption.
 
 | Plate | Samples per exposure | 99th percentile at 0 EV | 99th percentile at +2 EV | Largest at either exposure |
 |---|---:|---:|---:|---:|
@@ -78,7 +78,7 @@ Treat small local differences with care. On set at +2 EV contains the largest di
 
 The [reference manifest](../src/references.py) pins each table by filename and SHA-256. The viewer loads the spektrafilm table from this project, verifies the contents and offers Retry if loading fails. It never requests comparison tables from external hosts.
 
-Use `python3 build.py --inline --out ../study` to embed the EXRs and spektrafilm table. For a private offline copy of every reference, place the five external files listed in the manifest in one local folder with the original filenames. With permission to use those tables, run `python3 build.py --inline --reference-dir /path/to/tables --out ../private-study`. Open the resulting `docs/index.html`. Keep that version local.
+Use `python3 build.py --inline --out ../study` to embed the Bayer crops and spektrafilm table. For a private offline copy of every reference, place the five external files listed in the manifest in one local folder with the original filenames. With permission to use those tables, run `python3 build.py --inline --reference-dir /path/to/tables --out ../private-study`. Open the resulting `docs/index.html`. Keep that version local.
 
 ## Reproducing the checks
 

@@ -1,18 +1,11 @@
-// Simulate top-left-red RGGB on scene-linear RGB with a two-pixel border.
+// Input is one signed value per photosite, RGGB with a two-site border.
 // Reconstruct the interior from the mosaic while preserving measured values.
-function studyDemosaic(rgb, width, height, method) {
+function studyDemosaic(mosaic, width, height, method) {
   if (method !== 'bilinear' && method !== 'mhc') {
     throw new RangeError(`Unknown Bayer reconstruction method: ${method}`);
   }
 
-  const mosaic = new Float32Array(width * height);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const index = y * width + x;
-      const measuredChannel = (x & 1) + (y & 1);
-      mosaic[index] = rgb[3 * index + measuredChannel];
-    }
-  }
+  if (mosaic.length !== width * height) throw new RangeError('Expected one sample per site');
 
   const output = new Float32Array((width - 4) * (height - 4) * 3);
   const mhc = method === 'mhc';

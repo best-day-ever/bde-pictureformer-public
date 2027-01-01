@@ -40,7 +40,7 @@ async function run() {
       await page.route('https://test.invalid/**', r => {
         const name = new URL(r.request().url()).pathname;
         if (name === '/') return r.fulfill({path:path.join(root, 'index.html')});
-        if (name === '/plates/light.exr' || name === '/spektrafilm/500T-2383_LogC4_Rec709.cube') return r.fulfill({path:path.join(root, name)});
+        if (name === '/plates/neon.raw' || name === '/spektrafilm/500T-2383_LogC4_Rec709.cube') return r.fulfill({path:path.join(root, name)});
         return r.abort();
       });
     }
@@ -102,8 +102,8 @@ async function run() {
     await page.selectOption('#origin','0');
     assert.ok(await page.isVisible('#assumption'));
     await page.click('#reset');
-    await page.click('[data-plate=light]');
-    await page.waitForFunction(()=>currentPlate==='light');
+    await page.click('[data-plate=neon]');
+    await page.waitForFunction(()=>currentPlate==='neon');
     await choose('spektrafilm');
     await settle();
     await sample();
@@ -156,10 +156,10 @@ async function run() {
     assert.equal(await page.getAttribute('#stage','aria-busy'),'false');
     if (!url.startsWith('file:')) {
       const link = new URL(page.url());
-      assert.equal(link.hash,'#light');
+      assert.equal(link.hash,'#neon');
       assert.equal(link.searchParams.get('wipe'),'aces-pf');
       await page.reload();
-      await page.waitForFunction(()=>currentPlate==='light');
+      await page.waitForFunction(()=>currentPlate==='neon');
       await settle();
       assert.deepEqual(await page.evaluate(()=>[view,...pair]), ['wipe','aces','pf']);
       await sample();

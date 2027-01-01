@@ -1,35 +1,40 @@
-"""Exact, ungraded excerpts from the existing EXRs for the Why article."""
+"""Make small, byte-exact Bayer crops for the illustrated article."""
 import base64
 from hashlib import sha256
 import json
 from pathlib import Path
 
-from .plates import DIRECTORY, PLATES, read_plate
+from .plates import PLATES, read_plate
 
 
-# Visible region in the study EXR, in source pixels from top left. The two
-# extra sites around the LED crop let every output pixel use a full 5x5 filter.
+# x, y, w, h in preview pixels, except for the reconstruction detail which
+# uses actual photosite coordinates with a two-site filter border.
 CROPS = {
-    # key                plate      left  top   w    h  border
-    "skyline":          ("shanghai", 380, 402, 896, 504, 0),
-    "leds":             ("shop",    1708,  14, 224, 126, 2),
-    "eyepiece":         ("light",    850, 280, 224, 126, 0),
-    "backlight":        ("machine",  500, 140, 896, 504, 0),
-    "portrait":         ("light",    736, 120, 896, 504, 0),
+    "market":    ("seoul",    654,  816, 896, 504, 0),
+    "detail":    ("leaves",  1490, 1346, 224, 126, 2),
+    "tube":      ("neon",     562,  354, 224, 126, 0),
+    "backlight": ("leaves",   420,  390, 896, 504, 0),
+    "portrait":  ("plumage",  600,  146, 896, 504, 0),
 }
 
 
 def image_studies(docs, inline=False):
-    """Ship only the displayed pixels. The standalone article needs no network."""
+    """Ship only the measured sites needed for each comparison."""
     catalog = {}
     for key, (plate, x, y, w, h, border) in CROPS.items():
-        _, _, width, height, *_ = PLATES[plate]
-        if x < border or y < border or x+w+border > width or y+h+border > height:
+        mosaic = read_plate(plate)
+        source = PLATES[plate]
+        step = 1 if border else 2
+        left, top = x*step-border, y*step-border
+        width, height = w*step+2*border, h*step+2*border
+        if min(left, top) < 0 or left % 2 or top % 2 or (border and source["cfa"] != "RGGB"):
+            raise ValueError(f"{key} must start on the expected Bayer phase")
+        crop = mosaic[top:top+height, left:left+width]
+        if crop.shape != (height, width):
             raise ValueError(f"{key} extends outside {plate}")
-        _, image = read_plate((DIRECTORY / f"{plate}.exr").read_bytes(), width, height)
-        crop = image[y-border:y+h+border, x-border:x+w+border]
-        data = crop.astype("<f2", copy=False).tobytes()
+        data = crop.tobytes()
         item = catalog[key] = dict(plate=plate, x=x, y=y, w=w, h=h, border=border,
+                                   cfa=source["cfa"], black=source["black"], scale=source["scale"],
                                    digest=sha256(data).hexdigest())
         if inline:
             item["inline"] = base64.b64encode(data).decode("ascii")
@@ -42,6 +47,7 @@ def image_studies(docs, inline=False):
         "const studies = " + json.dumps(catalog) + ";",
         "const acesTables = " + (source / "aces-tables.json").read_text().strip() + ";",
         (source / "aces.js").read_text(),
+        (source / "camera.js").read_text(),
         (source / "bayer.js").read_text(),
         (source / "studies.js").read_text(),
     ])

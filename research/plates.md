@@ -1,48 +1,45 @@
-# Open EXR studies
+# Camera RAW samples
 
-[Open the viewer](https://best-day-ever.github.io/bde-pictureformer-public/#light) or select a file below. Each download is the exact image used by the viewer. Start in Direct, exposure 0, Base, Record Mix 0.14 and Flight 0.35. Turn Local mix off to match a host node. The thumbnail strip is a fixed preview, separate from the source.
-
-| Study | Scene RGB file | Suggested test |
-|---|---|---|
-| [Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/#light) | [2048 × 1080](../docs/plates/light.exr) | Lift exposure two stops. Compare the sheen on the actors’ cheeks against the lamp and the edge of the green screen. |
-| [On set](https://best-day-ever.github.io/bde-pictureformer-public/#stage) | [2048 × 1080](../docs/plates/stage.exr) | Read the pink spill and the lamp through the glasses. Inspect negative records before changing the mix. |
-| [Salvage](https://best-day-ever.github.io/bde-pictureformer-public/#machine) | [1920 × 800](../docs/plates/machine.exr) | Follow the metal in front of the haze. Does local mixing create a rim? |
-| [Junk Shop](https://best-day-ever.github.io/bde-pictureformer-public/#shop) | [2160 × 1080](../docs/plates/shop.exr) | Check glossy painted parts, coloured signs and small point reflections at 1:1. |
-| [Shanghai](https://best-day-ever.github.io/bde-pictureformer-public/#shanghai) | [2304 × 1296](../docs/plates/shanghai.exr) | Lower exposure three stops. Look at individual neon strokes and their reflections. Very bright light sources may remain white. |
+[Open Neon](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=base-pf&ev=2#neon) and move the probe across a tube. **RAW counts** shows the four unsigned values on the Bayer tile in row order. **Camera RGB** shows the signed values after black subtraction and a shared scale, before exposure or picture formation. **Mix Off** applies the display curves to each channel independently. The normal Pictureformer view also mixes records.
 
 ## Credits, permissions and changes
 
-**Tears of Steel** © Blender Foundation, 2012. [Project](https://mango.blender.org/) / [distribution notice](https://media.xiph.org/tearsofsteel/README.txt) / [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). The [production notes](https://mango.blender.org/production/4-tb-original-4k-footage-available-as-cc-by/) describe the Sony F65 source and the conversion to scene-linear Rec.709. The two camera examples are processed production plates. They retain signed RGB, lens effects and the green backing. They cannot establish the result of a pre-matrix sensor experiment. The performers retain their likeness and privacy rights. This use is a technical demonstration.
+Each photographer posted one original camera file on PIXLS.US under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The Bayer crops, article excerpts, thumbnails and photographic adaptations retain that licence. Keep the photographer, original link, licence and description of changes with copies. Follow each credit to get the complete camera file.
 
-- Lamplight comes from [04_4i_00141.exr](https://media.xiph.org/tearsofsteel/tearsofsteel-footage-exr/04_4i/linear/04_4i_00141.exr). On set comes from [04_5f_01822.exr](https://media.xiph.org/tearsofsteel/tearsofsteel-footage-exr/04_5f/linear/04_5f_01822.exr). The linked originals are 4096 × 2160. OpenImageIO reduced both to half width and height in linear RGB with a box filter.
-- Salvage is [08_4c_000347.exr](https://media.xiph.org/tearsofsteel/tearsofsteel-frames-exr/08_4c/08_4c_000347.exr), a finished VFX frame. Its RGB samples retain the distributed resolution. The viewer assumes the production's linear Rec.709 convention for this composite. It is a different shot from either camera plate.
+| Playground | Photographer and original | Bayer crop | Sites at or above white |
+|---|---|---|---:|
+| [Neon](https://best-day-ever.github.io/bde-pictureformer-public/#neon) | [Sascha Eden · DSC08176.ARW](https://discuss.pixls.us/t/neon-staircase-toilet-sign/33920) | [3072 × 2560 · GBRG](../docs/plates/neon.raw) | 30,801 |
+| [Seoul](https://best-day-ever.github.io/bde-pictureformer-public/#seoul) | [lucas facó · 2025_0730_1331_3.arw](https://discuss.pixls.us/t/an-alley-at-seoul/53031) | [3456 × 3456 · GBRG](../docs/plates/seoul.raw) | 138,966 |
+| [Leaves](https://best-day-ever.github.io/bde-pictureformer-public/#leaves) | [Daniel “koolfy” Faucon · 20200515_0052.NEF](https://discuss.pixls.us/t/play-raw-tree-leaves-under-a-very-nasty-blue-led-lighting/18226) | [3456 × 2592 · RGGB](../docs/plates/leaves.raw) | 1,666 |
+| [Plumage](https://best-day-ever.github.io/bde-pictureformer-public/#plumage) | [Raghu (rmishra) · IMG_5406.CR3](https://discuss.pixls.us/t/dealing-with-blue-background/56054) | [4096 × 3072 · RGGB](../docs/plates/plumage.raw) | 19 |
 
-**[The Junk Shop](https://download.blender.org/archive/gallery/blender-splash-screens/blender-2-81/)** by Alex Treviño, original concept by Anaïs Maamar. The linked Blender 2.81 gallery entry identifies the licence as `cc-by`. It does not specify a version. See the [Creative Commons attribution terms](https://creativecommons.org/share-your-work/cclicenses/). We rendered frame 1 of the Extended scene in Blender 5.2.1 Cycles, linear Rec.709, with 64 samples maximum, adaptive threshold 0.012, Open Image Denoise, no compositor and no sequencer. The EXR contains linear render values. The playground supplies the display rendering.
+## What is in a download?
 
-**[Shanghai Bund](https://polyhaven.com/a/shanghai_bund)** by Greg Zaal, Poly Haven, [CC0](https://polyhaven.com/license). From the [16K EXR](https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/16k%2B/shanghai_bund_16k.exr) we took a 3136 × 1764 equirectangular crop starting at (8270, 2912), with a box reduction to 2304 × 1296. Its primaries are unconfirmed. We disable basis conversion. To compare in the host use the unmodified linear RGB path, Sensor Linear with Direct. This file is a merged HDR panorama, not a sensor plate.
+The `.raw` files are headerless crops of LibRaw’s unpacked visible Bayer array, one little-endian unsigned 16-bit integer per site in row order. We rotated the two Sony arrays 90° counterclockwise and cropped all four on whole-tile boundaries. Each number is the decoder’s original count. There is no black subtraction, resampling, demosaic, white balance, 3×3 colour fit, highlight repair or display curve in the file. The camera and codec can still introduce clipping, noise and compression artifacts.
 
-These five EXRs are uncompressed scanline RGB, 16-bit floating point. The viewer reads them without a display transform, gamut mapping, black clamp or per-image exposure correction. The 1:1 setting maps an image pixel to one CSS pixel. Physical screen pixels depend on display scaling. The viewer reads only these five verified assets. The [manifest](../exports/manifest.json) records their SHA-256 digests.
+[Source metadata](../docs/plates/sources.json) gives the crop rectangle (left, top, width, height in upright photosites), rotation, CFA order, per-site black and white levels, common scale, credits and SHA-256 digests of the original file and crop. Black and white arrays follow the four letters in the CFA, including both green positions. A flag marks a site at or above the lower of the decoder limit and valid camera white. The viewer keeps the count.
+
+## From the four sites to the picture
+
+[The browser](../src/camera.js) reads one non-overlapping 2 × 2 tile per preview pixel. It subtracts the matching black levels, averages the two greens and divides R, G and B by the same number (decoder white minus red black). Gains stay at unity. A cast is expected. The crop has twice the width and height of the RGB preview. The thumbnails show the Base look at +2 EV and never supply the main view.
+
+At Neon pixel (673, 417), the upright GBRG counts are 1772, 256, 4848 and 4464. Black is 512 and the scale is 15871. Blue is (256 − 512) / 15871, about −0.01613. [Compare the signed result with clipping](https://best-day-ever.github.io/bde-pictureformer-public/why.html#tube) at +2 EV. The displayed blue code falls from 32 to 7 when we preserve that negative value through the mix.
+
+Pictureformer locks these samples to Direct. Mix Off still produces a display picture. External views such as ACES and spektrafilm assume linear Rec.709 for comparison only. That assumption cannot provide a camera characterisation. A local EXR import starts with whatever RGB its producer stored.
 
 ## Reproduce the input checks
 
-Run `node tests/plates.cjs` with Playwright and Chromium. It compares all decoded RGB samples against hashes from the OpenEXR 3.5.5 reader in interleaved little-endian float32. It also checks the probe, 1:1 linked scrolling, returning to a synthetic subject, an interrupted load and an incomplete file. To verify the deployed assets, pass the playground URL as the first argument.
+Save the originals as `33920.ARW`, `53031.arw`, `18226.NEF` and `56054.CR3` respectively. The [extractor](../arriraw/native_plates.py) verifies their digests before unpacking. Run from the repository root with a new output directory.
 
-The downloadable 4K sources and the HDR panorama are larger than the study files. The following SHA-256 digests identify the exact upstream inputs used here.
+```sh
+uv run --script arriraw/native_plates.py /path/to/originals /path/to/new-crops
+diff -r docs/plates /path/to/new-crops
+```
 
-| Source | SHA-256 |
-|---|---|
-| 04_4i_00141.exr | `39a5f2793a65bc2f4a06dd7f9dfa80fb62a5493d4f0c73073fd016298e8d1787` |
-| 04_5f_01822.exr | `a0e6762ea401476f54658d0b819f4ec8fd9d759c42b2fc89cb4ac5d2ce6f6bf6` |
-| 08_4c_000347.exr | `cbaf447cb5c22de42e97eecab24cdc88d3213c025b3f2f7f1165763629527f9b` |
-| The Junk Shop .blend | `33191670ef370dcaa5fa2483c7d75abc9b8ce106ecea33cd155dbfc95ff649d2` |
-| Shanghai Bund 16K | `fa5391e0a1bd1723cb54128e3ca09e142e9407bb2f00ed3a751a5ffbbe3a6901` |
+With Playwright and Chromium installed, run `node --test-concurrency=2 tests/plates.cjs`. Its reference digests cover every float32 RGB value calculated independently from the original photosites. It also checks the four-count probe, signed values, Direct, one-to-one zoom, cancellation and offline selection.
 
 ## Image studies in Why
 
-[The illustrated article](https://best-day-ever.github.io/bde-pictureformer-public/why.html#skyline) renders five crops from the EXRs above. [Crop coordinates](../src/studies.py) use zero-based (x, y) from the top left. The build copies the original half-float samples into compact, interleaved little-endian RGB files. Each loads near the viewport and is checked against its SHA-256 digest before use. The article needs neither whole EXRs nor vendor tables. The `--inline` build embeds the samples for offline use. For a standard download opened directly from disk, choose the named file in `docs/studies/` when prompted.
+[The article](https://best-day-ever.github.io/bde-pictureformer-public/why.html#market) loads five smaller crops of the same mosaics. [Coordinates](../src/studies.py) are in preview pixels except for the leaf detail, which uses photosites and includes a two-site border. All crops retain the original counts. For the leaf detail the browser reconstructs missing values using bilinear and [Malvar, He and Cutler](https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=3) filters. The grey option displays each measured site alone. No complete RGB ground truth is available.
 
-- Shanghai Bund and Lamplight share the Mix Off and default Pictureformer views. The Salvage crop compares the same embedded ACES 2.0 SDR reference as the full viewer with Pictureformer. Full-frame links carry the selected exposure.
-- The eyepiece comparison clamps negative source values on one side before the mix. Its mask marks any negative input component. Both readouts sample the same pixel (936, 344) in Lamplight and show the final browser sRGB bytes.
-- The Junk Shop experiment retains one linear component per site in an RGGB pattern. The two-pixel border supplies all taps of the [Malvar, He and Cutler filters](https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=3). Both reconstructions preserve measured samples and keep signed results. The original shows the full RGB render through the same display transform. This tests reconstruction on a known input. The [ARRIRAW developer](../arriraw/README.md) handles physical camera measurements separately.
-
-With Node and Playwright installed, run `node --test-concurrency=2 tests/bayer.cjs` for the filter tests and `node --test-concurrency=2 tests/studies.cjs` for the image comparisons. The browser test also accepts a hosted or inline article URL.
+Run `node --test-concurrency=2 tests/studies.cjs` to compare every crop row against the larger mosaic and exercise the interactive views. Run `node --test-concurrency=2 tests/bayer.cjs` for the filter tests.

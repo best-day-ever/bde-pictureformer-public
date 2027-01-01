@@ -61,8 +61,9 @@ def build(dest, check=False, inline=False, reference_dir=None):
         docs.mkdir()
         (docs / ".nojekyll").touch()
         (docs / "plates").mkdir()
+        shutil.copyfile(DIRECTORY / "sources.json", docs / "plates" / "sources.json")
         for key in PLATES:
-            shutil.copyfile(DIRECTORY / f"{key}.exr", docs / "plates" / f"{key}.exr")
+            shutil.copyfile(DIRECTORY / f"{key}.raw", docs / "plates" / f"{key}.raw")
         (docs / "spektrafilm").mkdir()
         for path in (SPEKTRAFILM_CUBE, "spektrafilm/SPEKTRAFILM_LICENSE.txt", "spektrafilm/CHANGELOG.txt"):
             shutil.copyfile(ROOT / "docs" / path, docs / path)
@@ -104,7 +105,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT)
     parser.add_argument("--check", action="store_true", help="Compare with a clean rebuild")
-    parser.add_argument("--inline", action="store_true", help="Embed full EXRs and the bundled spektrafilm table")
+    parser.add_argument("--inline", action="store_true", help="Embed Bayer crops and the bundled spektrafilm table")
     parser.add_argument("--reference-dir", type=Path, help="Embed the five external tables for a private offline copy")
     args = parser.parse_args()
     if args.inline and args.out.resolve() == ROOT:

@@ -1,74 +1,58 @@
-"""Prepare the five known half-float plates for lazy loading. No network I/O."""
+"""Pinned 16-bit Bayer crops. Build the picker thumbnails separately from the input."""
 import base64
 from hashlib import sha256
 import json
 from pathlib import Path
-import struct
+
 import numpy as np
 from .model import evaluate
 
 DIRECTORY = Path(__file__).resolve().parents[1] / "docs" / "plates"
-PLATES = {
-    "light": ("Lamplight", "Sony F65", 2048, 1080, 1,
-              "Look for the change from skin to sheen across the cheek and forehead."),
-    "stage": ("On set", "Sony F65", 2048, 1080, 1,
-              "Follow the pink spill, green backing and reflections in the glasses."),
-    "machine": ("Salvage", "VFX", 1920, 800, 1,
-                "Trace the edges of the metal through dust and backlight."),
-    "shop": ("Junk Shop", "Cycles", 2160, 1080, 1,
-             "Separate the small reflections on painted metal from the surrounding clutter."),
-    "shanghai": ("Shanghai", "HDR", 2304, 1296, 0,
-                 "Lower exposure to resolve the coloured signs and the lights reflected in the water."),
+PLATES = json.loads((DIRECTORY / "sources.json").read_text(encoding="utf-8"))
+NOTES = {
+    "neon": "Compare the blue tube with its halo at +2 EV. Parts of the tube already reach sensor white.",
+    "seoul": "Try +3 EV and follow the lettering into the glow at Gwangjang Market.",
+    "leaves": "Raise exposure two stops and compare the folds of the blue-lit leaves with Mix Off.",
+    "plumage": "Look for fine feather detail against blue in daylight. Unity gains leave the camera’s colour cast intact.",
 }
 
 
-def read_plate(data, w, h):
-    # Fixed arrangement only. The browser receives a verified byte range and a
-    # file hash. It never interprets arbitrary EXR metadata as dimensions.
-    if data[:8] != struct.pack("<II", 20000630, 2):
-        raise ValueError("Expected a single, flat scanline EXR")
-    pos, attrs = 8, {}
-    while data[pos]:
-        key, kind, _ = data[pos:pos+256].split(b"\0", 2)
-        pos += len(key) + len(kind) + 2
-        length, = struct.unpack_from("<I",data,pos)
-        attrs[key] = data[pos+4:pos+4+length]
-        pos += 4 + length
-    channels = b"".join(struct.pack("<2si4xii",bytes([c]),1,1,1) for c in b"BGR") + b"\0"
-    if (attrs[b"channels"] != channels or attrs[b"compression"] != b"\0" or
-            attrs[b"dataWindow"] != struct.pack("<iiii",0,0,w-1,h-1)):
-        raise ValueError("Expected uncompressed BGR half with matching dimensions")
-    start = pos + 1 + h * 8
-    stride = 8 + w * 6
-    offsets = np.frombuffer(data,"<u8",h,pos+1)
-    if len(data) != start + h * stride or not np.array_equal(offsets,start+np.arange(h)*stride):
-        raise ValueError("Missing or nonsequential scanlines")
-    rows = np.ndarray((h,2),"<i4",data,start,(stride,4))
-    if not np.array_equal(rows[:,0],np.arange(h)) or not np.all(rows[:,1] == w * 6):
-        raise ValueError("Unexpected scanline layout")
-    rgb = np.ndarray((h,3,w),"<f2",data,start+8,(stride,w*2,2))[:,::-1,:].transpose(0,2,1)
-    if not np.all(np.isfinite(rgb)):
-        raise ValueError("Non-finite plate")
-    return start, rgb
+def read_plate(key):
+    source = PLATES[key]
+    data = (DIRECTORY / f"{key}.raw").read_bytes()
+    _, _, w, h = source["crop"]
+    if (w % 2 or h % 2 or len(data) != 2*w*h or source["cfa"] not in ("RGGB", "GBRG")
+            or sha256(data).hexdigest() != source["digest"]):
+        raise ValueError(f"Unexpected Bayer crop: {key}")
+    return np.frombuffer(data, "<u2").reshape(h, w)
+
+
+def thumbnail(mosaic, source):
+    # Centre crop 100 × 54 Bayer tiles for the strip only. The viewer works
+    # directly from the uint16 file and never uses the thumbnail for sampling.
+    h, w = (n // 2 for n in mosaic.shape)
+    scale = min(w/100, h/54)
+    rows = ((np.arange(54)-26.5)*scale + h/2).astype(int)[:, None] * 2
+    cols = ((np.arange(100)-49.5)*scale + w/2).astype(int) * 2
+    rgb = np.zeros((54, 100, 3))
+    for i, channel in enumerate(source["cfa"]):
+        counts = mosaic[rows+i//2, cols+i%2].astype(float)
+        rgb[..., "RGB".index(channel)] += counts - source["black"][i]
+    rgb[..., 1] *= .5
+    code = evaluate(rgb / source["scale"], pf_ev=2)
+    preview = np.where(code <= .09047385, 12.92*code**2.4, 1.055*code-.055)
+    return base64.b64encode(np.rint(np.clip(preview, 0, 1)*255).astype("u1")).decode("ascii")
 
 
 def catalog(embedded=False):
     items = {}
-    for key, (title, kind, w, h, origin, note) in PLATES.items():
-        data = (DIRECTORY / (key+".exr")).read_bytes()
-        offset, rgb = read_plate(data,w,h)
-        # Thumbnail is a small Base preview. Never pass it to the viewer.
-        # Centre-crop the strip only. The main canvas retains the EXR aspect.
-        scale = min(w/100, h/54)
-        rows = ((np.arange(54)-26.5)*scale + h/2).astype(int)
-        cols = ((np.arange(100)-49.5)*scale + w/2).astype(int)
-        code = evaluate(rgb[rows[:,None],cols])
-        preview = np.where(code <= .09047385,12.92*code**2.4,1.055*code-.055)
-        thumb = np.rint(np.clip(preview,0,1)*255).astype("u1")
-        item = dict(title=title,kind=kind,w=w,h=h,origin=origin,note=note,
-                    offset=offset,bytes=len(data),digest=sha256(data).hexdigest(),
-                    thumb=base64.b64encode(thumb).decode("ascii"))
+    for key, source in PLATES.items():
+        mosaic = read_plate(key)
+        h, w = (n // 2 for n in mosaic.shape)
+        item = dict(source, title=key.title(), kind=source["camera"], w=w, h=h,
+                    origin=0, note=NOTES[key], bytes=mosaic.nbytes, thumb=thumbnail(mosaic, source))
         if embedded:
-            item["inline"] = base64.b64encode(data).decode("ascii")
+            item["inline"] = base64.b64encode(mosaic).decode("ascii")
         items[key] = item
-    return "const plates = " + json.dumps(items,indent=2) + ";"
+    decoder = Path(__file__).with_name("camera.js").read_text(encoding="utf-8")
+    return "const plates = " + json.dumps(items, indent=2) + ";\n" + decoder
