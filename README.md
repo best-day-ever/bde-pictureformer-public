@@ -1,8 +1,8 @@
 # BDE Pictureformer
 
-[Open the playground](docs/index.html) · [Develop a RAW file](arriraw/README.md) · [Camera formats](arriraw/CODECS.md) · [Research](research/README.md) · [Licences](NOTICES.md)
+**[Try Pictureformer in your browser](https://best-day-ever.github.io/bde-pictureformer-public/)** · [Develop a RAW file](arriraw/README.md) · [Camera formats](arriraw/CODECS.md) · [Research](research/README.md) · [Licences](NOTICES.md)
 
-Pictureformer lets you trace a RAW measurement through colour reconstruction, exposure and a film or display transform. Open `docs/index.html` in a browser to try the enamel sphere. Switch to Compare and raise exposure. Watch where the reflection ends and the red paint begins.
+Pictureformer lets you trace a RAW measurement through colour reconstruction, exposure and a film or display transform. The playground opens on a red enamel sphere. Choose **Compare** and raise **Exposure** to see where the reflection ends and the paint begins. No installation or sample files required.
 
 [![ALEXA 35 portrait and colour chart in Pictureformer. RAW controls are on the left and the four record previews are on the right.](arriraw/screenshots/picture.png)](arriraw/screenshots/picture.png)
 
@@ -45,23 +45,23 @@ The Study 01 output is **full-range SDR Rec.709, D65, display gamma 2.4**. Use i
 | Resolve Studio | [Pictureformer_01.dctl](exports/Pictureformer_01.dctl) | Put the file in Resolve's LUT directory, refresh the list and select it inside the DCTL effect for sliders. Check the actual signal arriving at the node. |
 | Nuke | [Pictureformer_01.nk](exports/Pictureformer_01.nk) | Paste or import the native Group and connect its input. Use a raw viewer path for the encoded output on a matching display. Keep the main scene-linear EXR branch separate. |
 | Fusion | [Pictureformer_01.setting](exports/Pictureformer_01.setting) | Drag the macro into the flow, or paste its text. Feed a float image. It uses native CustomTool nodes. |
-| Browser | [Offline playground](docs/index.html) | Open the HTML for the synthetic subjects. For the EXRs, keep the plates directory or use the inline build below. |
+| Browser | [Live playground](https://best-day-ever.github.io/bde-pictureformer-public/) | Try the built-in scenes, load one of the five EXR studies or drop in your own EXR. For offline use, open `docs/index.html` from a local copy. |
 
 Use **Download raw file** on GitHub for a single artifact. The host tools use the same seven controls. For predictable edges, feed a complete opaque composite or straight RGB. Nuke and Fusion pass alpha through. A display transform of associated edge RGB can produce dark fringes. Handle emission at zero alpha separately.
 
-[Why mix the channels?](docs/why.html) Try the linked enamel samples and see where this experiment differs from ACES 2.0, OpenDRT, T-CAM v3, AgX and ARRI. **Pictureformer (Mix Off)** is the same model with zero Record Mix, Flight and Local mix.
+[Why mix the channels?](https://best-day-ever.github.io/bde-pictureformer-public/why.html) Try the linked enamel samples and see where this experiment differs from ACES 2.0, OpenDRT, T-CAM v3, AgX and ARRI. **Pictureformer (Mix Off)** is the same model with zero Record Mix, Flight and Local mix.
 
-The [colourimetry study](docs/why.html#colourimetry) follows the signal from photosite to display. Blend two spectra that give an example camera identical RGB, compare two [Bayer estimates](docs/why.html#debayer) and [trace one pixel](docs/why.html#formation) through the mix. The browser takes RGB. The [local RAW developer](arriraw/RAW.md) also lets you begin with individual photosites on supported recordings.
+The [colourimetry study](https://best-day-ever.github.io/bde-pictureformer-public/why.html#colourimetry) follows the signal from photosite to display. Blend two spectra that give an example camera identical RGB, compare two [Bayer estimates](https://best-day-ever.github.io/bde-pictureformer-public/why.html#debayer) and [trace one pixel](https://best-day-ever.github.io/bde-pictureformer-public/why.html#formation) through the mix. The browser takes RGB. The [local RAW developer](arriraw/RAW.md) also lets you begin with individual photosites on supported recordings.
 
 ## Compare display transforms
 
-[Compare Pictureformer and ACES 2.0 on Lamplight](docs/index.html?wipe=pf-aces#light) or [try a 500T negative and 2383 print](docs/index.html?wipe=pf-spektrafilm#light). Choose a view on either side, drag the divider and press **X** to swap. Press **A** or **B** for a single view and **W** to return to the wipe.
+[Compare Pictureformer and ACES 2.0 on Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-aces#light) or [try a 500T negative and 2383 print](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-spektrafilm#light). Choose a view on either side, drag the divider and press **X** to swap. Press **A** or **B** for a single view and **W** to return to the wipe.
 
-ACES 2.0 runs locally. When opening the HTML directly, choose `docs/plates/light.exr` for Lamplight and `docs/spektrafilm/500T-2383_LogC4_Rec709.cube` for the film comparison when prompted. For other reference views use your own licensed tables in a [local offline build](research/comparisons.md#files-and-offline-use).
+ACES 2.0 runs locally. The live playground loads the selected EXR and film table automatically. When opening the HTML from disk, choose `docs/plates/light.exr` for Lamplight and `docs/spektrafilm/500T-2383_LogC4_Rec709.cube` for the film comparison when prompted. For other reference views use your own licensed tables in a [local offline build](research/comparisons.md#files-and-offline-use).
 
 ## Five EXR studies
 
-Start with [Lamplight](docs/index.html#light) or [On set](docs/index.html#stage) for skin under coloured light. Try [Salvage](docs/index.html#machine) for metal in haze, [Junk Shop](docs/index.html#shop) for glossy CG materials or [Shanghai](docs/index.html#shanghai) for neon reflections. **1:1** displays one image pixel per CSS pixel. Pan either view in Compare. **Download EXR** saves the image before formation.
+Start with [Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/#light) or [On set](https://best-day-ever.github.io/bde-pictureformer-public/#stage) for skin under coloured light. Try [Salvage](https://best-day-ever.github.io/bde-pictureformer-public/#machine) for metal in haze, [Junk Shop](https://best-day-ever.github.io/bde-pictureformer-public/#shop) for glossy CG materials or [Shanghai](https://best-day-ever.github.io/bde-pictureformer-public/#shanghai) for neon reflections. **1:1** displays one image pixel per CSS pixel. Pan either view in Compare. **Download EXR** saves the image before formation.
 
 The viewer loads one half-float EXR on request. The [source notes](research/plates.md) credit Blender Foundation, Alex Treviño, Anaïs Maamar and Greg Zaal, describe the changes and link the original 4K Sony F65 plates. The cinema plates are scene-linear Rec.709. They have already passed through a camera conversion.
 

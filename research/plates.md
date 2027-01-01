@@ -1,14 +1,14 @@
 # Open EXR studies
 
-[Open the viewer](../docs/index.html#light) or select a file below. Each download is the exact image used by the viewer. Start in Direct, exposure 0, Base, Record Mix 0.14 and Flight 0.35. Turn Local mix off to match a host node. The thumbnail strip is a fixed preview, separate from the source.
+[Open the viewer](https://best-day-ever.github.io/bde-pictureformer-public/#light) or select a file below. Each download is the exact image used by the viewer. Start in Direct, exposure 0, Base, Record Mix 0.14 and Flight 0.35. Turn Local mix off to match a host node. The thumbnail strip is a fixed preview, separate from the source.
 
 | Study | Scene RGB file | Suggested test |
 |---|---|---|
-| [Lamplight](../docs/index.html#light) | [2048 × 1080](../docs/plates/light.exr) | Lift exposure two stops. Compare the sheen on the actors’ cheeks against the lamp and the edge of the green screen. |
-| [On set](../docs/index.html#stage) | [2048 × 1080](../docs/plates/stage.exr) | Read the pink spill and the lamp through the glasses. Inspect negative records before changing the mix. |
-| [Salvage](../docs/index.html#machine) | [1920 × 800](../docs/plates/machine.exr) | Follow the metal in front of the haze. Does local mixing create a rim? |
-| [Junk Shop](../docs/index.html#shop) | [2160 × 1080](../docs/plates/shop.exr) | Check glossy painted parts, coloured signs and small point reflections at 1:1. |
-| [Shanghai](../docs/index.html#shanghai) | [2304 × 1296](../docs/plates/shanghai.exr) | Lower exposure three stops. Look at individual neon strokes and their reflections. Very bright light sources may remain white. |
+| [Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/#light) | [2048 × 1080](../docs/plates/light.exr) | Lift exposure two stops. Compare the sheen on the actors’ cheeks against the lamp and the edge of the green screen. |
+| [On set](https://best-day-ever.github.io/bde-pictureformer-public/#stage) | [2048 × 1080](../docs/plates/stage.exr) | Read the pink spill and the lamp through the glasses. Inspect negative records before changing the mix. |
+| [Salvage](https://best-day-ever.github.io/bde-pictureformer-public/#machine) | [1920 × 800](../docs/plates/machine.exr) | Follow the metal in front of the haze. Does local mixing create a rim? |
+| [Junk Shop](https://best-day-ever.github.io/bde-pictureformer-public/#shop) | [2160 × 1080](../docs/plates/shop.exr) | Check glossy painted parts, coloured signs and small point reflections at 1:1. |
+| [Shanghai](https://best-day-ever.github.io/bde-pictureformer-public/#shanghai) | [2304 × 1296](../docs/plates/shanghai.exr) | Lower exposure three stops. Look at individual neon strokes and their reflections. Very bright light sources may remain white. |
 
 ## Credits, permissions and changes
 
@@ -39,7 +39,7 @@ The downloadable 4K sources and the HDR panorama are larger than the study files
 
 ## Image studies in Why
 
-[The illustrated article](../docs/why.html#skyline) renders five crops from the EXRs above. [Crop coordinates](../src/studies.py) use zero-based (x, y) from the top left. The build copies the original half-float samples into compact, interleaved little-endian RGB files. Each loads near the viewport and is checked against its SHA-256 digest before use. The article needs neither whole EXRs nor vendor tables. The `--inline` build embeds the samples for offline use. For a standard download opened directly from disk, choose the named file in `docs/studies/` when prompted.
+[The illustrated article](https://best-day-ever.github.io/bde-pictureformer-public/why.html#skyline) renders five crops from the EXRs above. [Crop coordinates](../src/studies.py) use zero-based (x, y) from the top left. The build copies the original half-float samples into compact, interleaved little-endian RGB files. Each loads near the viewport and is checked against its SHA-256 digest before use. The article needs neither whole EXRs nor vendor tables. The `--inline` build embeds the samples for offline use. For a standard download opened directly from disk, choose the named file in `docs/studies/` when prompted.
 
 - Shanghai Bund and Lamplight share the Mix Off and default Pictureformer views. The Salvage crop compares the same embedded ACES 2.0 SDR reference as the full viewer with Pictureformer. Full-frame links carry the selected exposure.
 - The eyepiece comparison clamps negative source values on one side before the mix. Its mask marks any negative input component. Both readouts sample the same pixel (936, 344) in Lamplight and show the final browser sRGB bytes.

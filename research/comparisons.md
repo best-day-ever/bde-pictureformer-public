@@ -1,6 +1,6 @@
 # Comparing display transforms
 
-Open [Pictureformer and ACES 2.0 on Lamplight](../docs/index.html?wipe=pf-aces#light). Drag the line across the cheek and the lamp. Raise Exposure together, then try the same pair on the RGB wedge. Check whether a highlight stays distinct from a neighbouring surface, where each channel stops changing and how the hue travels toward white.
+Open [Pictureformer and ACES 2.0 on Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-aces#light). Drag the line across the cheek and the lamp. Raise Exposure together, then try the same pair on the RGB wedge. Check whether a highlight stays distinct from a neighbouring surface, where each channel stops changing and how the hue travels toward white.
 
 Choose A from the menu and B from the buttons. **A** and **B** show either frame alone. **W** opens the wipe, **X** swaps the two transforms and **Compare** places them side by side. With the divider focused, use Left and Right for 1% steps, Shift for 10%, Home and End for the extremes. Double-click to centre it. With an image focused, the arrows move the pixel probe instead. At 1:1, scrolling either side pans both.
 
@@ -27,7 +27,7 @@ The browser uses tetrahedral interpolation for each 3D LUT and clamps coordinate
 
 ## A negative and a print
 
-[Wipe Pictureformer against spektrafilm on Lamplight](../docs/index.html?wipe=pf-spektrafilm#light). Look at the highlight on the forehead as it approaches the lampshade in brightness. Try a neutral patch too. The renderings put middle grey in different places.
+[Wipe Pictureformer against spektrafilm on Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-spektrafilm#light). Look at the highlight on the forehead as it approaches the lampshade in brightness. Try a neutral patch too. The renderings put middle grey in different places.
 
 The browser uses [one combined 65³ LUT](../docs/spektrafilm/500T-2383_LogC4_Rec709.cube) derived from [spektrafilm by Andrea Volpato](https://github.com/andreavolpato/spektrafilm), licensed [CC BY-SA 4.0](../docs/spektrafilm/SPEKTRAFILM_LICENSE.txt). Best Day Ever [generated the table and added attribution](../docs/spektrafilm/CHANGELOG.txt). This comparison asset is separate from the four Pictureformer contrast LUTs. Use full-range AWG4 LogC4 as its input, then view the result directly on a Rec.709 gamma 2.4 display. Applying another display transform would render it twice.
 
