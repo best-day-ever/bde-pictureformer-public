@@ -1,6 +1,6 @@
 # Open a shot in Pictureformer
 
-Use **Open EXR** in the [playground](../docs/index.html), or drop a file on the page.
+Use **Open EXR** in the [playground](https://best-day-ever.github.io/bde-pictureformer-public/), or drop a file on the page.
 Pick an RGB layer, check **Input space**, and start with **Form in → Direct**.
 Use **1:1** to inspect the full resolution, **W** for the wipe and **X** to swap sides.
 **Save PNG** writes the complete visible Pictureformer view at source resolution in

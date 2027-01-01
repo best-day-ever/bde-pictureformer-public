@@ -87,7 +87,7 @@ The [portability harness](../tests/test_ports.py) runs exported DCTL arithmetic 
 
 ## Spatial branch and next tests
 
-The [playground](../docs/index.html) adds an optional neighborhood operation. Using the original linear source records, take L = log₂(max(10⁻⁸, RMS(R,G,B))) and subtract its mean over a 49 × 49 source-pixel window cropped at the image boundary. Add local·tanh((L−mean)/2) to Record Mix, bounded to [0,0.5]. The surround is composited afterwards. At zero the neighborhood has no effect. This is an exploratory local model, separate from the spatial behavior of pointwise nonlinear curves. A 3D LUT cannot encode it.
+The [playground](https://best-day-ever.github.io/bde-pictureformer-public/) adds an optional neighborhood operation. Using the original linear source records, take L = log₂(max(10⁻⁸, RMS(R,G,B))) and subtract its mean over a 49 × 49 source-pixel window cropped at the image boundary. Add local·tanh((L−mean)/2) to Record Mix, bounded to [0,0.5]. The surround is composited afterwards. At zero the neighborhood has no effect. This is an exploratory local model, separate from the spatial behavior of pointwise nonlinear curves. A 3D LUT cannot encode it.
 
 1. In the red sphere scene, compare fixed and local mixing at the same view size, then invert the local adjustment. Inspect the reflection edge, dark block and veil. Record the first exposure where the base appears discontinuous or the highlight floats free.
 2. In the strip, hold RGB fixed and change the surround. Record hue, surface ownership and apparent opacity separately. Repeat with matched immediate borders before attributing a difference to distant context.
