@@ -2,9 +2,11 @@
 
 [Follow one Bayer tile](RAW.md), [check a camera format](CODECS.md) or [encode a scene-linear EXR as CinemaDNG](ENCODE.md). ARRIRAW and HDE support is read-only.
 
-Start with an ALEXA 35 frame below, [open older ARRIRAW](#open-older-arriraw) or [choose another camera](#open-other-cameras).
+Open a packed or [HDE](#read-hde-directly) 13-bit ALEXA 35 MXF, [older ARRIRAW](#open-older-arriraw) or [another camera format](#open-other-cameras). Choose from four standard modes or the optional [spektrafilm layer comparison](#run-the-spektrafilm-layer-comparison), and [try 16 editable looks](#try-the-16-looks) on the same frame. Hold a view, change a setting and drag the wipe across an eye, a highlight or a patch of saturated paint. Every processing stage can be inspected and exported as 32-bit float EXR.
 
-Start with the individual photosite measurements in a packed or [HDE](#read-hde-directly) 13-bit MXF. Choose from four standard modes or the optional [spektrafilm layer comparison](#run-the-spektrafilm-layer-comparison), and [try 16 editable looks](#try-the-16-looks) on the same frame. Hold a view, change a setting and drag the wipe across an eye, a highlight or a patch of saturated paint. Every processing stage can be inspected and exported as 32-bit float EXR.
+[![Portrait and colour chart in the ALEXA 35 developer, with the Original look on native records at +1 EV.](screenshots/picture.png)](screenshots/picture.png)
+
+*The portrait and chart screenshots use one frame of [BDE’s own ALEXA 35 camera test](../NOTICES.md#images-and-film-data). The camera original stays with BDE. For a downloadable example, use the separate ARRI sample below.*
 
 ## Command line and batch jobs
 
@@ -32,7 +34,11 @@ The following table describes the ALEXA 35 controls.
 | **Dye print** | A synthetic negative and print replace the final Pictureformer curve. | [Study dye overlap](#develop-a-dye-print) or [compare original and fitted records](#test-the-spektrafilm-conjecture). |
 | **spektrafilm** | Optional model with shared RAW settings and two live print paths. | [Compare layer inputs in a linked wipe](#run-the-spektrafilm-layer-comparison). |
 
-Each mode retains its edits until reset. **Inspect** selects an intermediate. **Output** changes the processing path. The default Pictureformer, dye print and ARRI-style gains come from a grey card in this one public setup. For another shot click **Pick 18% grey** on a real, evenly lit 18% reference. The picker averages a small patch of reconstructed RGB and resets temperature and tint trims. A white object is usually too bright to establish 18% exposure. You can also enter the three gains and scale directly.
+Each mode retains its edits until reset. **Inspect** selects an intermediate. **Output** changes the processing path. The default Pictureformer, dye print and ARRI-style gains come from a grey card in ARRI’s Helen & John sample. For another shot click **Pick 18% grey** on a real, evenly lit 18% reference. The picker averages a small patch of reconstructed RGB and resets temperature and tint trims. A white object is usually too bright to establish 18% exposure. You can also enter the three gains and scale directly.
+
+[![A vertical wipe through two chart patches compares Native on the left with Fit on the right.](screenshots/compare.png)](screenshots/compare.png)
+
+*Select **Pictureformer → Original**, add one stop and zoom into a colour patch. Hold **Native** for a wipe and switch to **Fit**. The divider cuts through the same patch so you can see what the camera matrix changes.*
 
 ## Play and zoom
 
@@ -146,7 +152,7 @@ For ARRIRAW, start with **Native** under the image. Pick a family at the top of 
 
 | Family | Look names and CLI keys | What to try |
 |---|---|---|
-| Records | Original `original`, Independent `separate`, Hold ratios `ratio`, Hot light `glow` | Raise exposure two stops. Compare the bright shirt, skin and patches as the channels approach white. |
+| Records | Original `original`, Independent `separate`, Hold ratios `ratio`, Hot light `glow` | Raise exposure two stops. Compare bright signs, skin and chart patches as the channels approach white. |
 | Prints | Contact `print`, Hard chrome `chrome`, Rose fog `fog`, Bleach skip `bleach` | Compare tightly separated dyes with a flashed print. Try silver retention, then reduce Print EV to bring the midtones back up. |
 | Stocks | 50D `50d`, 250D `250d`, 200T `200t`, 500T `500t` | Compare full treatments, or change only the curve under **Film negative**. |
 | Silver | Panchromatic `pan`, Ortho `ortho`, Red filter `red`, Split tone `split` | Watch the red patch and lips as you change the three filter weights. Try cool shadows and warm lights. |
@@ -159,7 +165,20 @@ uv run --script arriraw/develop.py source.mxf --recipe silver-density/recipe.jso
 
 **Independent** applies the Pictureformer response separately to each record with zero mix. **Hold ratios** maps the maximum positive record through that response. Each display-linear channel gets the resulting brightness times its own fraction of the maximum. All-black input stays black. Mix and toe can change ratios before this operation. **Hot light** starts with both local interaction and redistribution of bright light enabled.
 
+[![Shanghai at +2 EV with Independent on the left and Hold ratios on the right.](screenshots/ratios.png)](screenshots/ratios.png)
+
+*Compare the blue tower and the lettering on the right. The source is Greg Zaal’s [Shanghai Bund](../research/plates.md#credits-permissions-and-changes), a CC0 panorama. To repeat the skyline examples, run these commands from the repository root, set **Stops** to +2 and switch between the two **Records** looks.*
+
+```sh
+./pictureformer encode docs/plates/shanghai.exr skyline --space linear-srgb --headroom 5
+./pictureformer ui skyline/SYN001_C001.0000000.dng --mode direct
+```
+
 The **Silver** looks combine the linear records with normalized, nonnegative filter weights. Setting all weights to zero gives black. Inspect the single-channel **Monochrome record** before the display response. Toning adds opposing red and blue biases to the encoded ramp with zero change at its endpoints. **Bleach skip** instead adds a neutral density proportional to mean print density across the three dye layers. Inspect **Dyes + retained silver** to see how much density the print gains. These are creative models.
+
+[![The same face at +1 EV with Hard chrome on the left and Split tone on the right.](screenshots/silver.png)](screenshots/silver.png)
+
+*Hold **Prints → Hard chrome** and choose **Silver → Split tone**. Watch the change in the lips and the shadows around the eyes.*
 
 **Exposure grain** multiplies all three incoming records by the same random exposure factor after toe protection. Amount sets the scale in stops. Size sets the spacing of a smoothly interpolated noise field in sensor pixels. Grain is repeatable at a given stored frame and position. The overview attenuates fine grain when reduced. Check **Detail** and export **Grain exposure** for the actual values. A zero amount or bypass removes this step. Silver retention behaves the same way at zero.
 
@@ -167,19 +186,25 @@ The **Silver** looks combine the linear records with normalized, nonnegative fil
 
 The four **Stocks** buttons combine a curve with our choices for timing, diffusion, grain and dye controls. For a controlled test start from **Prints → Contact**. Hold for wipe, then change only the **Film negative** dropdown. The small graph shows the three developed density channels for equal inputs from −8 to +8 stops around 0.18. It scales to the larger of nominal D max and the peak response. Keep slope at 0.60 for the original stop spacing. The timing buttons below the thumbnails keep the chosen curve, grain and silver retention.
 
+[![Four stock previews and the selected 500T curve beside the BDE portrait.](screenshots/stocks.png)](screenshots/stocks.png)
+
 [stocks.py](stocks.py) contains approximate readings of the sensitometric plots on page 3 of Kodak’s VISION3 technical sheets for [50D 5203](https://www.kodak.com/content/pdfs/motion/KODAK-VISION3-50D-5203-7203-technical-information.pdf), [250D 5207](https://www.kodak.com/content/pdfs/motion/KODAK-VISION3-250D-5207-7207-technical-information.pdf), [200T 5213](https://www.kodak.com/content/pdfs/motion/KODAK-VISION3-200T-5213-7213-technical-information.pdf) and [500T 5219](https://www.kodak.com/content/pdfs/motion/KODAK-VISION3-500T-5219-7219-technical-information.pdf). Each channel has nine rounded samples spaced two stops apart, with the ends read just inside the chart. We interpolate monotonically, subtract the low endpoint and normalize the span. For a normalized value `t` and its middle-grey value `g`, use `t / (t + (g / (1 − g)) × (1 − t))`. That aligns grey to half of D max before coupling and dye gain. Exposure outside the sampled range holds at either endpoint. Slope changes the stop spacing around grey.
 
 The normalization discards absolute film speed and base density. The D/T labels identify the reference stock. They leave the digital camera’s EI, illuminant and white balance untouched. The dyes, printer, grain and halation are synthetic. Expect a useful comparison of response shapes and artistic interpretations. Accurate reproduction of a physical stock, its spectral sensitivity and a particular lab process would need further measurements.
 
 ### Run the spektrafilm layer comparison
 
-For [Troy Sobotka’s prediction](https://mastodon.art/@troy_s/117298558191090364), look at the folds in the white shirt, the catchlight and the boundary between the green sweater and the background. As you add exposure, does one version make it easier to follow a surface through a highlight?
+For [Troy Sobotka’s prediction](https://mastodon.art/@troy_s/117298558191090364), look at the catchlight, the forehead and the edge of the hair against the white chart. As you add exposure, does one version make it easier to follow a surface through a highlight?
 
 ```sh
 uv run --script arriraw/film_layers.py "/path/to/clip.mxf" --frame 0
 ```
 
 This opens the same local developer with a fifth mode. On first use, uv installs Python 3.13 and [Andrea Volpato’s spektrafilm 0.3.4](https://github.com/andreavolpato/spektrafilm/tree/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc) in a separate environment. The script pins the source archive and skips the external GUI packages. The first pair can take a little longer while the model initialises. Use `--offline` before `--script` after the packages are cached. The regular launcher keeps its smaller dependencies.
+
+[![The same ALEXA 35 frame through the 500T and 2383 simulation. A uses Native and B uses Fit plus spectral.](screenshots/layers.png)](screenshots/layers.png)
+
+*Both sides use the same negative and print. Move the divider across the skin and the saturated patches to compare the inputs to the film model.*
 
 1. For a new shot, check black levels, pick a neutral 18% patch and check **Exposure scale**. Both sides share one reconstruction, white balance, normalisation and exposure. The public sample lacks black metadata. Here we use 256 linear counts.
 2. Drag the divider or use **A**, **B**, **W** for wipe and **X** for swap. Both sides update together. Use **Detail** or click a point in a solo view to inspect a sensor crop. Adjust exposure and repeat at the same location.
@@ -229,16 +254,24 @@ The [layer adapter](film_layers.py) is distributed under [GPLv3](COPYING.spektra
 2. Hold that view, choose **Native**, then **Stocks → 500T**. The second side uses the editable negative on the original records. Watch which differences persist when you change **Native** to **Fit** again.
 3. For a test with one variable, compare the same editable print on **Native** and **Fit**. Changing from the fixed LUT to the editable model changes several things at once.
 
+[![The 500T to 2383 LUT on the fitted image at left and the editable 500T interpretation on native records at right.](screenshots/film.png)](screenshots/film.png)
+
 The fixed reference uses the repository’s verified 65³ table derived from [Andrea Volpato’s spektrafilm](https://github.com/andreavolpato/spektrafilm), [CC BY-SA 4.0](../docs/spektrafilm/SPEKTRAFILM_LICENSE.txt). [Generation settings and credits](../docs/spektrafilm/CHANGELOG.txt) travel with it. It applies tetrahedral interpolation to AWG4 LogC4 and delivers Rec.709 gamma 2.4 without spatial effects. Using a custom matrix assumes that you have mapped into AWG4. No matrix is inserted automatically. Use `--mode arri --stage film` or `--mode arri --resolve reference.exr --stage reference_film` with `--export` to save a comparison explicitly. Both are excluded from **Export all**.
 
 ### Develop a dye print
 
 For a quick start run `uv run --script arriraw/develop.py source.mxf --mode dye`. In any other standard mode, choosing **Dye print** in the right-hand output menu carries the current RAW settings into the print. The four buttons across the top recall separate working settings. Each has its own **Undo** and **Redo** history. The left and right panels scroll independently. **Focus** hides both.
 
+[![The BDE portrait in Dye print mode with neutral print timing and the Contact preset.](screenshots/dye.png)](screenshots/dye.png)
+
 1. Choose **Native** and **Neutral**. Click **Hold for wipe**. Try **Warm**, **Dense** and **Soft**. These timing buttons change only the printer and paper controls and re-enable the printer. Watch the steps of the grey scale and the coloured patches. Drag a dial vertically, hold Shift for finer steps, use the arrow keys or type a value underneath.
 2. Select **Negative transmission** under Inspect. Increase **Stops** in RAW decode. A more exposed negative blocks more light. Go back to **Dye print** and increase **Print EV** instead. This exposes the paper more and darkens the positive. A red printer light can move a neutral towards cyan.
 3. Disable **Use overlapping dyes**. This gives independent absorption at unit gain. Set **Coupling** and **Mix** to zero as well to separate the three records through the print. Choose **Prints → Contact** to reset the entire formation, then change just the cyan width. Look for changes in the chart and skin together.
-4. Open **Bloom & halation**. Dragging a control enables its stage. Bloom redistributes a share of bright detail in all channels. Halation spreads more red than blue. Under **Spatial highlights**, compare the effect of a local change to the record mix with the effect of spreading light. Watch the edge between the bright shirt and the dark background.
+4. Open **Bloom & halation**. Dragging a control enables its stage. Bloom redistributes a share of bright detail in all channels. Halation spreads more red than blue. Under **Spatial highlights**, compare the effect of a local change to the record mix with the effect of spreading light. Watch where dark hair meets the bright chart.
+
+[![A wipe across Shanghai shows the inverted negative transmission on the left and the positive dye print on the right.](screenshots/negative.png)](screenshots/negative.png)
+
+*On the [skyline DNG](#try-the-16-looks), choose **Dye print** and set **Stops** to +2. Hold **Negative transmission** and return to **Dye print**. The brightest signs in the print are dark on the negative.*
 
 **What happens between the two sides?** [Andrea Volpato’s Spektrafilm](https://github.com/andreavolpato/spektrafilm) and the [OFX technical paper](https://spektrafilm.114c.de/technical/) motivated the separation of negative development, optical printing and viewing. [Saulala’s controls](https://app.saulala.com/) distinguish exposure and bloom before formation from display limits afterwards. The [model here](dyes.py) is an independent experiment with synthetic dyes. The optional stock curves change only negative development. We supply no scanner profiles or measured camera sensitivities.
 
@@ -262,9 +295,9 @@ The optional bloom and halation filter redistributes an intensity-weighted fract
 
 For the native and fitted routes through Volpato’s actual model, use the [linked layer comparison](#run-the-spektrafilm-layer-comparison). For a separate demonstration with our synthetic dyes, choose **Dye print** and keep the negative, print and lighting controls fixed. Use the **Records** buttons under the frame. All three switch off the optional filter approximation. **Native** bypasses the matrix. **Fit** installs the public frame’s camera-to-AWG4 approximation. **Fit + inverse** runs that matrix and its inverse in sequence with no intervening clamp. This last path is a numerical control. The buttons can replace a hand-entered matrix. Use Undo to restore it.
 
-Hold Native, choose Fit and study the shirt folds, the cheek and the catchlight at the same stop. Repeat at −2 and +2 with a fresh hold each time. Use **Below zero** to find sign changes. If a difference disappears after the inverse, the coordinate change affected the nonlinear rendering. That alone says nothing about which version better conveys depth. A repeated preference for the fitted version under fixed viewing conditions would weigh against a universal advantage for native records.
+Hold Native, choose Fit and study the cheek and the catchlight at the same stop. Repeat at −2 and +2 with a fresh hold each time. Use **Below zero** to find sign changes. If a difference disappears after the inverse, the coordinate change affected the nonlinear rendering. That alone says nothing about which version better conveys depth. A repeated preference for the fitted version under fixed viewing conditions would weigh against a universal advantage for native records.
 
-On the public frame with the default neutral dye print, these are normalized gamma-encoded channel differences for the 1152 × 791 overview. The grey patch is shared. Only the record route and exposure changed.
+On the Helen & John reference frame with the default neutral dye print, these are normalized gamma-encoded channel differences for the 1152 × 791 overview. The grey patch is shared. Only the record route and exposure changed.
 
 | Stops | Mean absolute difference, Fit vs Native | Largest absolute difference, Fit + inverse vs Native |
 |---:|---:|---:|
@@ -278,6 +311,10 @@ These are measurements of this simulation on one capture. A test of perception n
 ### Work back to the mosaic
 
 Click a point on the frame to inspect a **16× detail**. Try **Manual → Calibrated sites → Hold for wipe → Reconstructed RGB**. The first view shows the mosaic as a single channel. Each position measures just one filter. Compare the eyelash and the reflection in the pupil. The second view estimates missing channels. Red and blue are bilinear in both full-resolution methods. Edge mode chooses the lower-gradient green axis at bracketed red and blue sites. Ties use both directions. Both methods preserve the measured values at their original sites. Bypassing reconstruction gives one RGB triplet per 2 × 2 tile, with the two greens averaged. The original staggered planes remain available.
+
+[![BDE eye detail at 26×, with calibrated photosites on the left and reconstructed camera RGB on the right.](screenshots/sites.png)](screenshots/sites.png)
+
+*Use **+** and **−** to adjust the magnification. [See both crops and the stored codes](RAW.md) at the same position.*
 
 The overview averages down before the interactive colour operations. The error view takes absolute differences at the chosen reconstruction resolution before averaging. Use detail for small edges, full-size EXRs for measurement. Overview extrema belong to the preview. Detail includes a margin for interpolation and the spatial filter. A wipe freezes the displayed image. Click **Release wipe** to start a new comparison.
 

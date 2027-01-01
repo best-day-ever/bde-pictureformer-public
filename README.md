@@ -4,7 +4,11 @@
 
 Pictureformer lets you trace a RAW measurement through colour reconstruction, exposure and a film or display transform. Open `docs/index.html` in a browser to try the enamel sphere. Switch to Compare and raise exposure. Watch where the reflection ends and the red paint begins.
 
-To try the developer with the included sample, install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root.
+[![ALEXA 35 portrait and colour chart in Pictureformer. RAW controls are on the left and the four record previews are on the right.](arriraw/screenshots/picture.png)](arriraw/screenshots/picture.png)
+
+*BDE’s ALEXA 35 camera test, developed from HDE at +1 stop. [Inspect the mosaic](arriraw/RAW.md) or [compare film looks](arriraw/README.md#try-the-16-looks).*
+
+To try the developer with the included Lamplight EXR, install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root.
 
 ```sh
 ./pictureformer inspect docs/plates/light.exr
@@ -18,6 +22,8 @@ The Study 01 output is **full-range SDR Rec.709, D65, display gamma 2.4**. Use i
 ## What does RAW give you?
 
 [Follow four Bayer samples through the developer](arriraw/RAW.md#follow-four-sites). Each site measures one channel. Demosaicing estimates the other two from neighbouring sites.
+
+[![A wipe across the same eye shows individual filter sites on the left and reconstructed RGB on the right.](arriraw/screenshots/sites.png)](arriraw/screenshots/sites.png)
 
 [![Four Bayer codes, their linear values and their black-corrected measurements](arriraw/figures/arri-tile.svg)](arriraw/RAW.md)
 

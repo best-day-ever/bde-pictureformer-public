@@ -21,6 +21,10 @@ For **EXRs and calibrated cinema RGB** you only need the OCIO configuration. Cho
 ./pictureformer ui shot.mxf --mode arri --to ACEScg
 ```
 
+[![The ALEXA 35 test portrait with Fit selected, OCIO output under Inspect and ACEScg in the output menu.](screenshots/ocio.png)](screenshots/ocio.png)
+
+*The BDE camera test with the built-in Studio configuration. The viewer applies a display transform for the monitor. Exporting this stage writes linear ACEScg.*
+
 On macOS you can also double-click [aces.command](aces.command) to choose a still. The right-hand OCIO menu offers two kinds of output.
 
 * **Colour spaces** save the chosen RGB values. Pick ACEScg for lighting or compositing, ACES2065-1 for AP0 values, or ACEScct for a log grading test. The browser uses the config’s default display view to preview the result. The min and max readout describes the exported signal before monitoring.
