@@ -8,11 +8,13 @@ Pictureformer lets you trace a RAW measurement through colour reconstruction, ex
 
 *BDE’s ALEXA 35 camera test, developed from HDE at +1 stop. [Inspect the mosaic](arriraw/RAW.md) or [compare film looks](arriraw/README.md#try-the-16-looks).*
 
-To try the developer with the included Lamplight EXR, install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root.
+[Inspect unmodified Bayer counts in the browser](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=base-pf&ev=2#neon). The four photographic samples come from single camera exposures. Each download contains an upright crop of the unpacked sensor mosaic. The probe shows all four site values before any processing.
+
+To try the local developer, install [uv](https://docs.astral.sh/uv/), download [Daniel “koolfy” Faucon’s Nikon RAW](https://discuss.pixls.us/t/play-raw-tree-leaves-under-a-very-nasty-blue-led-lighting/18226) and run these commands from the repository root with the path to the original NEF.
 
 ```sh
-./pictureformer inspect docs/plates/light.exr
-./pictureformer ui docs/plates/light.exr --look 500t
+./pictureformer inspect /path/to/20200515_0052.NEF
+./pictureformer ui /path/to/20200515_0052.NEF --mode direct
 ```
 
 The developer runs locally. The first launch installs its Python dependencies. On Windows, use `uv run --python 3.13 --script arriraw/hub.py` in place of `./pictureformer`.
@@ -45,7 +47,7 @@ The Study 01 output is **full-range SDR Rec.709, D65, display gamma 2.4**. Use i
 | Resolve Studio | [Pictureformer_01.dctl](exports/Pictureformer_01.dctl) | Put the file in Resolve's LUT directory, refresh the list and select it inside the DCTL effect for sliders. Check the actual signal arriving at the node. |
 | Nuke | [Pictureformer_01.nk](exports/Pictureformer_01.nk) | Paste or import the native Group and connect its input. Use a raw viewer path for the encoded output on a matching display. Keep the main scene-linear EXR branch separate. |
 | Fusion | [Pictureformer_01.setting](exports/Pictureformer_01.setting) | Drag the macro into the flow, or paste its text. Feed a float image. It uses native CustomTool nodes. |
-| Browser | [Live playground](https://best-day-ever.github.io/bde-pictureformer-public/) | Try the built-in scenes, load one of the five EXR studies or drop in your own EXR. For offline use, open `docs/index.html` from a local copy. |
+| Browser | [Live playground](https://best-day-ever.github.io/bde-pictureformer-public/) | Try the built-in scenes, inspect four camera RAW crops or drop in your own EXR. For offline use, open `docs/index.html` from a local copy. |
 
 Use **Download raw file** on GitHub for a single artifact. The host tools use the same seven controls. For predictable edges, feed a complete opaque composite or straight RGB. Nuke and Fusion pass alpha through. A display transform of associated edge RGB can produce dark fringes. Handle emission at zero alpha separately.
 
@@ -55,15 +57,15 @@ The [colourimetry study](https://best-day-ever.github.io/bde-pictureformer-publi
 
 ## Compare display transforms
 
-[Compare Pictureformer and ACES 2.0 on Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-aces#light) or [try a 500T negative and 2383 print](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-spektrafilm#light). Choose a view on either side, drag the divider and press **X** to swap. Press **A** or **B** for a single view and **W** to return to the wipe.
+[Compare Pictureformer and ACES 2.0 on Leaves](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-aces&ev=2#leaves) or [try a 500T negative and 2383 print](https://best-day-ever.github.io/bde-pictureformer-public/?wipe=pf-spektrafilm#neon). Drag the divider and press **X** to swap. **A** and **B** show either view alone. **W** returns to the wipe.
 
-ACES 2.0 runs locally. The live playground loads the selected EXR and film table automatically. When opening the HTML from disk, choose `docs/plates/light.exr` for Lamplight and `docs/spektrafilm/500T-2383_LogC4_Rec709.cube` for the film comparison when prompted. For other reference views use your own licensed tables in a [local offline build](research/comparisons.md#files-and-offline-use).
+Only the external comparisons assume linear Rec.709 for the camera channels. They illustrate a rendering choice without a measured camera profile. The live viewer loads the selected mosaic and film table on demand. On disk, choose the matching file from `docs/plates/` and `docs/spektrafilm/500T-2383_LogC4_Rec709.cube` when prompted. Other reference views require your own licensed tables in a [local offline build](research/comparisons.md#files-and-offline-use).
 
-## Five EXR studies
+## Four camera RAW samples
 
-Start with [Lamplight](https://best-day-ever.github.io/bde-pictureformer-public/#light) or [On set](https://best-day-ever.github.io/bde-pictureformer-public/#stage) for skin under coloured light. Try [Salvage](https://best-day-ever.github.io/bde-pictureformer-public/#machine) for metal in haze, [Junk Shop](https://best-day-ever.github.io/bde-pictureformer-public/#shop) for glossy CG materials or [Shanghai](https://best-day-ever.github.io/bde-pictureformer-public/#shanghai) for neon reflections. **1:1** displays one image pixel per CSS pixel. Pan either view in Compare. **Download EXR** saves the image before formation.
+Try [Neon](https://best-day-ever.github.io/bde-pictureformer-public/#neon) for a bright tube and its halo, [Seoul](https://best-day-ever.github.io/bde-pictureformer-public/#seoul) for glowing signs, [Leaves](https://best-day-ever.github.io/bde-pictureformer-public/#leaves) for blue LEDs and [Plumage](https://best-day-ever.github.io/bde-pictureformer-public/#plumage) for daylight detail.
 
-The viewer loads one half-float EXR on request. The [source notes](research/plates.md) credit Blender Foundation, Alex Treviño, Anaïs Maamar and Greg Zaal, describe the changes and link the original 4K Sony F65 plates. The cinema plates are scene-linear Rec.709. They have already passed through a camera conversion.
+**Original RAW** links to the photographer’s full camera file. **Download Bayer crop** saves the exact counts used here. The browser subtracts the site black levels, averages the two greens in each 2 × 2 tile and applies one common scale. There is no white balance or camera colour matrix. Camera RGB is signed. To keep the display curves independent too, select **Pictureformer (Mix Off)**. See [source credits, file layout and measurements](research/plates.md).
 
 ## Start with the camera
 
@@ -126,11 +128,11 @@ python3 build.py --check
 python3 -m unittest discover -s tests -v
 ```
 
-With Playwright and Chromium available to Node.js, run `node tests/playground.cjs` to check the diagnostic masks and pixel probe for all four named bases and the sensor path. Run `node tests/plates.cjs` to verify every EXR sample and interactive loading.
+With Playwright and Chromium available to Node.js, run `node tests/playground.cjs` to check the diagnostic masks and pixel probe for all four named bases and the sensor path. Run `node tests/plates.cjs` to verify every camera RGB sample and interactive loading.
 
 Every build generates the three tools, four cubes, [checksums](exports/manifest.json) and viewer from [the model](src/model.py). Use `python3 build.py --out ../study-01` for a separate output directory. Generated files with the same names are replaced. Compare changes in the generator and tests before replacing a previous experiment.
 
-**Offline use** · In the standard build, open `docs/index.html` and choose the matching file from `docs/plates/` when prompted. Browsers restrict direct local file access. For one self-contained HTML with all five studies and the film comparison, run `python3 build.py --inline --out ../pictureformer-offline` and open the resulting `docs/index.html`. This file is about 91 MB. Keep the companion `why.html` beside it for the illustrated article. The default build keeps the plates separate.
+**Offline use** · In the standard build, open `docs/index.html` and choose the matching file from `docs/plates/` when prompted. Browsers restrict direct local file access. For one self-contained HTML with all four Bayer crops and the film comparison, run `python3 build.py --inline --out ../pictureformer-offline` and open the resulting `docs/index.html`. Keep the companion `why.html` beside it for the illustrated article. The default build keeps the plates separate.
 
 **Verification scope** · Resolve's native DCTL validator accepted the shader. Fusion Studio 21 rendered test patches. The Nuke expressions passed an arithmetic check, and licensed Nuke import and rendering remain unverified. Run `Nuke15.0 -t --safe tests/nuke_smoke.py` from a fresh licensed terminal process. The public examples are still frames. Calibrated viewing and realtime playback remain untested.
 

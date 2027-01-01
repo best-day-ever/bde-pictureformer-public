@@ -165,13 +165,12 @@ uv run --script arriraw/develop.py source.mxf --recipe silver-density/recipe.jso
 
 **Independent** applies the Pictureformer response separately to each record with zero mix. **Hold ratios** maps the maximum positive record through that response. Each display-linear channel gets the resulting brightness times its own fraction of the maximum. All-black input stays black. Mix and toe can change ratios before this operation. **Hot light** starts with both local interaction and redistribution of bright light enabled.
 
-[![Shanghai at +2 EV with Independent on the left and Hold ratios on the right.](screenshots/ratios.png)](screenshots/ratios.png)
+[![Nikon D610 blue leaves at +2 EV with Independent on the left and Hold ratios on the right.](screenshots/ratios.png)](screenshots/ratios.png)
 
-*Compare the blue tower and the lettering on the right. The source is Greg Zaal’s [Shanghai Bund](../research/plates.md#credits-permissions-and-changes), a CC0 panorama. To repeat the skyline examples, run these commands from the repository root, set **Stops** to +2 and switch between the two **Records** looks.*
+*Download [Daniel “koolfy” Faucon’s original NEF](https://discuss.pixls.us/t/play-raw-tree-leaves-under-a-very-nasty-blue-led-lighting/18226). Open the full file in the developer, select +2 EV, hold **Independent** for the wipe and switch to **Hold ratios**. The developer uses its demosaic and as-shot gains here. The [browser sample](../research/plates.md) uses unity gains. Photograph and developed comparisons licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
 ```sh
-./pictureformer encode docs/plates/shanghai.exr skyline --space linear-srgb --headroom 5
-./pictureformer ui skyline/SYN001_C001.0000000.dng --mode direct
+./pictureformer ui /path/to/20200515_0052.NEF --mode direct
 ```
 
 The **Silver** looks combine the linear records with normalized, nonnegative filter weights. Setting all weights to zero gives black. Inspect the single-channel **Monochrome record** before the display response. Toning adds opposing red and blue biases to the encoded ramp with zero change at its endpoints. **Bleach skip** instead adds a neutral density proportional to mean print density across the three dye layers. Inspect **Dyes + retained silver** to see how much density the print gains. These are creative models.
@@ -269,9 +268,9 @@ For a quick start run `uv run --script arriraw/develop.py source.mxf --mode dye`
 3. Disable **Use overlapping dyes**. This gives independent absorption at unit gain. Set **Coupling** and **Mix** to zero as well to separate the three records through the print. Choose **Prints → Contact** to reset the entire formation, then change just the cyan width. Look for changes in the chart and skin together.
 4. Open **Bloom & halation**. Dragging a control enables its stage. Bloom redistributes a share of bright detail in all channels. Halation spreads more red than blue. Under **Spatial highlights**, compare the effect of a local change to the record mix with the effect of spreading light. Watch where dark hair meets the bright chart.
 
-[![A wipe across Shanghai shows the inverted negative transmission on the left and the positive dye print on the right.](screenshots/negative.png)](screenshots/negative.png)
+[![A wipe across blue leaves shows negative transmission on the left and the positive dye print on the right.](screenshots/negative.png)](screenshots/negative.png)
 
-*On the [skyline DNG](#try-the-16-looks), choose **Dye print** and set **Stops** to +2. Hold **Negative transmission** and return to **Dye print**. The brightest signs in the print are dark on the negative.*
+*On [Daniel “koolfy” Faucon’s Nikon RAW](https://discuss.pixls.us/t/play-raw-tree-leaves-under-a-very-nasty-blue-led-lighting/18226), choose **Dye print** at +2 EV. Hold **Negative transmission** and return to **Dye print**. Photograph and developed comparison licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
 **What happens between the two sides?** [Andrea Volpato’s Spektrafilm](https://github.com/andreavolpato/spektrafilm) and the [OFX technical paper](https://spektrafilm.114c.de/technical/) motivated the separation of negative development, optical printing and viewing. [Saulala’s controls](https://app.saulala.com/) distinguish exposure and bloom before formation from display limits afterwards. The [model here](dyes.py) is an independent experiment with synthetic dyes. The optional stock curves change only negative development. We supply no scanner profiles or measured camera sensitivities.
 

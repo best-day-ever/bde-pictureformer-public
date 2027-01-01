@@ -188,7 +188,7 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
 .study figcaption strong { color:var(--color-ink); }
 .study-frame { position:relative; isolation:isolate; overflow:hidden; background:var(--mat-default); }
 .study canvas { display:block; width:100%; height:auto; }
-.study[data-study=leds] canvas,.study[data-study=eyepiece] canvas { image-rendering:pixelated; }
+.study[data-study=detail] canvas,.study[data-study=tube] canvas { image-rendering:pixelated; }
 .study canvas + canvas { position:absolute; inset:0; clip-path:inset(0 0 0 var(--cut,50%)); }
 .seam { position:absolute; inset-block:0; left:var(--cut,50%); width:36px; transform:translateX(-50%); pointer-events:none; }
 .seam::before { content:""; position:absolute; inset-block:0; left:calc(50% - 1px); width:2px;
@@ -272,7 +272,7 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
         <noscript>Enable JavaScript to change the exposure of the two enamel samples.</noscript>
       </header>
       <nav class="contents" aria-label="In this article">
-        <a href="#skyline">City lights</a>
+        <a href="#market">City lights</a>
         <a href="#colourimetry">Colourimetry</a>
         <a href="#spectra">Two spectra</a>
         <a href="#film">Film</a>
@@ -280,7 +280,7 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
         <a href="#formation">The maths</a>
         <a href="#measurements">Measurements</a>
         <a href="#renderers">Other transforms</a>
-        <a href="#portrait">Skin</a>
+        <a href="#portrait">Feathers</a>
         <a href="#raw-test">RAW experiment</a>
       </nav>
       <section class="chapter">
@@ -304,8 +304,8 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
             <p class="equation">Y = 0.2126 R + 0.7152 G + 0.0722 B</p>
             <p>White (1, 1, 1) gives 1. Pure red (1, 0, 0) gives 0.2126. That ratio concerns light coming off the display. It tells us neither the lamp’s power on set nor how bright the patch looks to a viewer.</p>
           </details>
-          <figure class="study" data-study="skyline" id="skyline" data-ev="-1" data-left="Mix Off" data-right="Pictureformer">
-            <figcaption><strong>Shanghai Bund.</strong> Drag the divider over the red windows and the violet tower. Lower exposure until you can pick out individual lights. Select either name to see that view alone. The panorama’s primaries are unknown, so both sides use its RGB directly. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=-1#shanghai">Full frame</a></figcaption>
+          <figure class="study" data-study="market" id="market" data-ev="2" data-left="Mix Off" data-right="Pictureformer">
+            <figcaption><strong>Seoul.</strong> Follow the lettering into the glow in this single exposure at Gwangjang Market. Both sides start from the same Bayer counts. Lower exposure until the blue strokes separate, then compare the edges with and without record mixing. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#seoul">Open the larger crop</a></figcaption>
           </figure>
         </div>
       </section>
@@ -327,7 +327,7 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
           <p>When that condition fails, we can fit a matrix to examples. The <a href="https://colour.readthedocs.io/en/v0.4.7/generated/colour.matrix_idt.html">Colour implementation</a> takes camera sensitivities, an illuminant and a training set that defaults to 190 samples. A good match there can leave an error under a different lamp. A fit helps match cameras, but its accuracy depends on the spectra we ask it to handle.</p>
           <h3>Where we enter today</h3>
           <p>In a typical camera-to-log workflow the camera has already applied a colour conversion. <a href="https://www.arri.com/en/learn/image-science/reveal-color-science">ARRI describes two distinct steps</a>. ADA-7 reconstructs <q>camera-native RGB image data</q> from ARRIRAW. ACE4 takes that RGB into ARRI Wide Gamut 4. Decoding the <a href="https://www.arri.com/resource/blob/278790/dc29f7399c1dc9553d329e27f1409a89/2022-05-arri-logc4-specification-data.pdf#page=6">LogC4 curve</a> leaves us in AWG4.</p>
-          <p><strong>Direct starts with the channels we receive.</strong> It can skip a further conversion. It cannot reach back through the file to the mosaic. Even the F65 plates in this viewer arrived as <a href="https://mango.blender.org/production/4-tb-original-4k-footage-available-as-cc-by/">scene-linear Rec.709</a>. We have no general way to turn those files back into the original sensor measurements or the spectrum that lit the set.</p>
+          <p><strong>Direct starts with the channels we receive.</strong> In the built-in photographs the browser reads actual Bayer counts. For each 2 × 2 tile it subtracts the black offsets, averages the two greens and scales all channels equally. No white balance or camera colour matrix precedes picture formation. An imported RGB EXR may already contain a camera fit. Direct cannot reverse it.</p>
         </div>
       </section>
 
@@ -419,10 +419,10 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
             <summary>Check the Bayer calculation</summary>
             <p>In this 5 × 5 patch only nine sites enter the estimate. The four adjacent green samples are 0.20, 0.30, 0.30 and 0.40. The red samples two steps north, south, east and west are each 0.20. All are linear values in the same relative units. See <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=1">equations 1–3 and section 3.2</a> for this particular filter and its gain of ½.</p>
           </details>
-          <h3>Can you still count the bulbs?</h3>
-          <p>Start with a render where we know all three values at every pixel. Keep only one channel per site in a repeating RGGB pattern, then reconstruct the missing two. The right side uses the <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=3">full set of Malvar, He and Cutler filters</a>. Both sides go through Pictureformer after reconstruction.</p>
-          <figure class="study" data-study="leds" id="leds" data-ev="0" data-left="Bilinear" data-right="Malvar et al." data-option="Show the original render on the left" data-other="Original">
-            <figcaption><strong>The Junk Shop.</strong> Wipe through the glowing dots and the thin metal frame. Check each apparent edge against the original. This enlarged crop simulates sampling a render. A real RAW capture adds optics, sensor noise and different filter sensitivities. <a data-pair="base-pf" href="index.html?wipe=base-pf#shop">Compare Mix Off and Pictureformer on the original render</a></figcaption>
+          <h3>Which edges did the camera measure?</h3>
+          <p>The Nikon D610 measured one channel at every site. Both sides keep each measurement and reconstruct the two missing values. The left uses bilinear interpolation. The right uses the <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=3">Malvar, He and Cutler filters</a>. Both reconstructions then pass through the same Pictureformer view.</p>
+          <figure class="study" data-study="detail" id="detail" data-ev="2" data-left="Bilinear" data-right="Malvar et al." data-option="Show the measured sites in grey on the left" data-other="Mosaic">
+            <figcaption><strong>Leaf detail.</strong> Follow the vein and the leaf edge under blue LEDs. The grey view shows each black-corrected site through a display curve. It has no interpolated neighbours. The larger preview groups four sites per pixel. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#leaves">Open Leaves</a></figcaption>
           </figure>
           <p>This is a spatial error we can investigate by changing the debayer. The <a href="#spectra">two spectra above</a> show a separate limit. Illuminate a uniform field with either spectrum and this ideal, noise-free camera would record the same mosaic. Every neighbourhood would agree. No interpolation can tell them apart.</p>
         </div>
@@ -454,9 +454,9 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
           <h3>Why let green go negative?</h3>
           <p>Change the experiment. Express an AWG4 red of (4, 0, 0) in linear Rec.2020. Green becomes −0.234. That sign describes a coordinate in the new basis. A perfect inverse matrix gets us back to red 4. Clamp negative green to zero on the way and the final Pictureformer green code jumps from <strong>0.4647 to 0.6065</strong> after the return to AWG4.</p>
           <p>This <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md#camera-round-trip">round trip</a> separates two problems. A camera fit can miss a colour target even if the matrix is invertible. Clipping can destroy a distinction even if the matrix is exact.</p>
-          <figure class="study" data-study="eyepiece" id="eyepiece" data-sample="936 344" data-ev="2" data-left="Clipped" data-right="Signed" data-option="Mark negative input pixels in pink on the left" data-other="Negative mask">
-            <div class="spot" hidden aria-label="Eyepiece sample in sRGB"><span></span><span></span></div>
-            <figcaption><strong>The eyepiece.</strong> Look at the tiny red reflection in this enlarged F65 crop. At pixel (936, 344) in the full frame, blue is −0.127 before exposure. On the left we clamp every negative channel to zero before mixing. The right side keeps the signed values. The two swatches show the displayed 8-bit sRGB values at that pixel. The mask marks all pixels with a negative input. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#light">Compare Mix Off and Pictureformer on the signed frame</a></figcaption>
+          <figure class="study" data-study="tube" id="tube" data-sample="673 417" data-ev="2" data-left="Clipped" data-right="Signed" data-option="Mark negative input pixels in pink on the left" data-other="Negative mask">
+            <div class="spot" hidden aria-label="Neon sample in sRGB"><span></span><span></span></div>
+            <figcaption><strong>Neon sign.</strong> At preview pixel (673, 417) the blue photosite reads 256 counts against a black level of 512. Blue becomes −0.01613 after subtraction and scaling. The left side clamps negatives before mixing. The right keeps them. The swatches report the displayed sRGB bytes. Enable the mask to locate other below-black samples. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#neon">Compare the signed input with Mix Off</a></figcaption>
           </figure>
           <details class="maths">
             <summary>How the toe handles a weak channel</summary>
@@ -507,7 +507,7 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
           <h3>ACES 2.0</h3>
           <p>The <a href="https://docs.acescentral.com/system-components/output-transforms/">ACES 2 rendering transform</a> describes a colour using lightness, colourfulness and hue. It maps lightness and adjusts colourfulness separately, aiming to retain hue as it adapts to a display. Our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/extract_aces.py">browser port</a> uses the 100-nit Rec.709 view. Pictureformer lets hue move as the three channels approach their limits. We are testing whether that movement helps convey a change in illumination on one SDR display.</p>
           <figure class="study" data-study="backlight" id="backlight" data-ev="1" data-left="ACES 2.0" data-right="Pictureformer">
-            <figcaption><strong>Salvage.</strong> Move the split across the metal arm and the light behind it. Try −1 and +3 EV. Which edges can you still follow through the haze? Each view keeps its own middle grey. <a data-pair="aces-pf" href="index.html?wipe=aces-pf&amp;ev=1#machine">Full frame</a></figcaption>
+            <figcaption><strong>Blue leaves.</strong> Move the split over the leaf edges under the LEDs. Try −1 and +3 EV. Pictureformer uses camera RGB directly. The ACES comparison treats those numbers as linear Rec.709 for illustration. There is no measured input transform for this camera here. <a data-pair="aces-pf" href="index.html?wipe=aces-pf&amp;ev=1#leaves">Open Leaves</a></figcaption>
           </figure>
           <h3>OpenDRT</h3>
           <p><a href="https://github.com/jedypod/open-display-transform/blob/d6e81ea69be2bea68ad93fc08bf4b711d1460395/display-transforms/opendrt/OpenDRT.dctl#L962-L1174">Jed Smith’s OpenDRT 1.1.0</a> also uses an RGB magnitude. After converting to P3-D65 and preparing the channels, it divides them by their magnitude. It can shape tone and adjust the colour ratios for purity and hue before recombining them.</p>
@@ -515,12 +515,12 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
           <h3>T-CAM v3</h3>
           <p><a href="https://www.filmlight.ltd.uk/workflow/truelight.php">FilmLight’s workflow</a> lets a colourist keep a scene-referred grade and choose a rendering for the viewing conditions. The <a href="https://github.com/RolandVyens/AIO-OCIO/tree/792d6a55432531c6946a9d6aea5afdeb7f8bf040/TCAMv3">OCIO port used here</a> takes the signal through E-Gamut 2 and T-Log into a display table. Pictureformer Direct makes the supplied channel basis part of the look.</p>
           <p>For red 4, the port gives nearly equal green and blue codes, about 0.375 each. Pictureformer gives 0.465 green and 0.359 blue, producing a warmer tint. We have yet to check native Baselight.</p>
-          <p class="trial"><a href="index.html?wipe=pf-aces#machine">Compare ACES and Pictureformer in Salvage</a></p>
+          <p class="trial"><a href="index.html?wipe=pf-aces#leaves">Compare ACES and Pictureformer on Leaves</a></p>
           <h3 id="spektrafilm">What would the print see?</h3>
-          <p>Watch the warm lamp and the shine on the forehead in <a href="index.html?wipe=pf-spektrafilm#light">Lamplight</a>. At the same exposure, spektrafilm places our grey patch at 17.2% of display white and Pictureformer at 11.8%. Pictureformer is brighter on both red patches. At red 16 it reaches 76.9% of display white, compared with 52.8% for the print. Matching the greys alone tells you little about how a bright red reflection will look.</p>
+          <p>Follow the two coloured tubes in <a href="index.html?wipe=pf-spektrafilm#neon">Neon</a>. The film view assumes linear Rec.709 for these uncharacterised channels. In the separate synthetic comparison above, spektrafilm places our grey patch at 17.2% of display white and Pictureformer at 11.8%. Pictureformer is brighter on both red patches. At red 16 it reaches 76.9% of display white, compared with 52.8% for the print. Matching the greys alone tells you little about how a bright red reflection will look.</p>
           <p><a href="https://github.com/andreavolpato/spektrafilm">Andrea Volpato’s spektrafilm</a> asks what light would get through a developed negative to expose a second stock. Its <a href="https://github.com/andreavolpato/spektrafilm/blob/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm/utils/spectral_upsampling.py#L336-L411">spectral model</a> estimates the exposure of each film layer from RGB and the stock’s sensitivity. When cyan dye builds up, it changes the spectrum reaching the print. The <a href="#spectral-example">two spectra above</a> show why the camera’s three numbers cannot identify the original light uniquely.</p>
           <p>We used the project’s <a href="https://github.com/andreavolpato/spektrafilm/tree/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm_lut_creator">LUT Creator</a> with Kodak VISION3 500T negative and Kodak 2383 print. Its <a href="https://github.com/andreavolpato/spektrafilm/blob/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm/runtime/params_builder.py#L99-L144">LUT mode</a> gives the same answer for a pixel regardless of its neighbours. You can compare tone and colour here. Grain and halation require the full simulation.</p>
-          <p class="trial"><a href="index.html?wipe=aces-spektrafilm&amp;ev=2#light">Wipe ACES against the print at +2 EV</a></p>
+          <p class="trial"><a href="index.html?wipe=aces-spektrafilm&amp;ev=2#neon">Wipe ACES against the print at +2 EV</a></p>
           <h3>AgX, REVEAL and K1S1</h3>
           <p><a href="https://github.com/blender/blender/blob/v5.2.1/release/datafiles/colormanagement/config.ocio#L338-L348">Blender’s AgX Base</a> and Pictureformer share an interest in how saturated colours approach white. Blender uses a fixed E-Gamut conversion, a logarithmic encoding and a formation table. Our mix varies with the signal, and the colourist can adjust it directly.</p>
           <p>The <a href="https://www.arri.com/en/learn/camera-systems/image-science/log-c">ARRI display LUTs</a> each expect a particular camera encoding. We feed LogC4 to REVEAL and LogC3 at EI800 to K1S1 Classic 709. These <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/references.py">pinned tables</a> compare the display step only. Neither one debayers a frame. Watch skin and bright reflections together when moving away from a familiar camera rendering.</p>
@@ -529,13 +529,13 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
       </section>
 
       <section class="chapter">
-        <h2>What skin can lose</h2>
+        <h2>Which textures survive?</h2>
         <div class="copy">
-          <p>Put the same RGB value on a lamp, a cheek and a wisp of smoke. The default transform gives you the same pixel three times. It has no way to tell which thing made that signal. A choice that helps the lamp can erase the colour of the cheek or make the smoke look solid.</p>
+          <p>The same RGB value could belong to a feather, a branch or the sky. A pointwise transform treats them alike. Try to keep the fine texture on the bird’s breast visible as you raise exposure.</p>
           <figure class="study" data-study="portrait" id="portrait" data-ev="2" data-left="Mix Off" data-right="Pictureformer">
-            <figcaption><strong>Lamplight.</strong> Sweep from the bright forehead to the warm lampshade in this Sony F65 plate. Raise exposure a stop at a time. Watch when the light stops looking like a reflection on skin. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#light">Full frame</a></figcaption>
+            <figcaption><strong>Plumage.</strong> Wipe across the head and the fine branches behind it. The daylight shot keeps its camera gains at unity, so the colour cast stays visible. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#plumage">Open Plumage</a></figcaption>
           </figure>
-          <p>Open the full frame and back off Record Mix. If the face regains its shape and the light still reads clearly, the default was too strong for that shot.</p>
+          <p>In the playground, reduce Record Mix. Watch the outline of the head and the difference between adjacent feathers as you move the slider.</p>
           <p>The optional <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/playground.html">Local mix experiment</a> compares a pixel’s log signal strength with the average over a 49 × 49 neighbourhood, cropped at the image edges. Watch for bright rims along edges. It lives in the browser only. The DCTL, Nuke and Fusion nodes and four exported LUTs use the pointwise model.</p>
         </div>
       </section>
@@ -545,7 +545,7 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
         <div class="copy">
           <h3>The conjecture</h3>
           <p>In a <a href="https://mastodon.art/@troy_s/117298558191090364">discussion of Spektrafilm</a>, Troy Sobotka wrote, <q>The formed picture will always be more cognitively spatially sound if colourimetry is skipped.</q> He was talking about feeding sensor records into that particular system. <strong>Our narrower question</strong> is whether using camera-native RGB in Pictureformer helps a viewer follow the curve of a saturated surface as a reflection moves across it.</p>
-          <p>The <a href="#spektrafilm">500T comparison</a> starts from a known RGB colour space, after any camera fit. In our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md#test-the-spektrafilm-conjecture">ARRIRAW developer</a>, choose <strong>Dye print</strong>, hold <strong>Native</strong> for a wipe and switch to <strong>Fit</strong>. That changes the input to the same synthetic dyes. <strong>Fit + inverse</strong> checks whether the matrix round trip restores the original result. To test Troy’s specific prediction we would need a way to map the sensor records to film exposures and run both branches through the same spektrafilm development and print stages.</p>
+          <p>The <a href="#spektrafilm">500T comparison</a> uses a display LUT. When applied to these mosaics it assumes linear Rec.709 for the film branch. In our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md#test-the-spektrafilm-conjecture">ARRIRAW developer</a>, choose <strong>Dye print</strong>, hold <strong>Native</strong> for a wipe and switch to <strong>Fit</strong>. That changes the input to the same synthetic dyes. <strong>Fit + inverse</strong> checks whether the matrix round trip restores the original result. To test Troy’s specific prediction we would need a way to map the sensor records to film exposures and run both branches through the same spektrafilm development and print stages.</p>
           <h3>The proposed pipeline</h3>
           <p>Start with a documented, accessible RAW mosaic. For a first bench test, <a href="https://www.libraw.org/">LibRaw</a> can supply the pixel values and filter layout from a supported still camera. That would let us test the method without assuming access to ARRI’s intermediate data.</p>
           <p>Linearise the codes as required by the format. Apply the camera’s <a href="https://docs.darktable.org/usermanual/5.6/en/module-reference/processing-modules/raw-black-white-point/">black levels and white limits</a> in the correct units, flag saturated sites and keep signed residuals. Record gain, exposure, filter layout and the white-balance multipliers. Keep an untouched copy of the mosaic.</p>
@@ -558,14 +558,14 @@ h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
             <li><strong>Check the camera fit.</strong> Reserve swatches that were excluded from fitting. Under each lamp, measure their spectra and that of a diffuse white reference. Compute <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE 1931 2° XYZ</a> with that white at Y = 1. Compare the fitted values in the same XYZ scale before the creative curve. Report the root mean square error for X, Y and Z separately. Native RGB alone has no XYZ reference.</li>
           </ol>
           <p><strong>What would change our minds?</strong> If the fitted branch preserves the shape as well or better across shots, the proposed advantage of skipping the fit has failed that test. If the improvement follows the debayer in both branches, credit the reconstruction. Neither result would show that we recovered the original spectrum.</p>
-          <p class="trial"><a href="#experiment">Return to the red enamel</a> or <a href="index.html?wipe=base-pf&amp;ev=2#light">try Lamplight at +2 EV</a>. Both are ways to judge the look. The paired RAW trial remains open.</p>
+          <p class="trial"><a href="#experiment">Return to the red enamel</a> or <a href="index.html?wipe=base-pf&amp;ev=2#neon">try Neon at +2 EV</a>. Both are ways to judge the look. The paired RAW trial remains open.</p>
         </div>
       </section>
       <section class="chapter" id="sources">
         <h2>Image sources</h2>
         <div class="copy">
-          <p>The five wipes use scene-linear crops of the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/plates.md#credits-permissions-and-changes">playground EXRs</a>. We render the pixels again at each exposure. The two enlarged details show individual pixels. The Pictureformer views use Base contrast, Direct and no Local mix.</p>
-          <p class="trial">Lamplight, the eyepiece and Salvage are from <a href="https://mango.blender.org/">Tears of Steel</a>, © Blender Foundation 2012, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The Junk Shop by Alex Treviño, concept by Anaïs Maamar, is a <a href="https://download.blender.org/archive/gallery/blender-splash-screens/blender-2-81/">CC BY Blender scene</a>. <a href="https://polyhaven.com/a/shanghai_bund">Shanghai Bund</a> by Greg Zaal is from Poly Haven, <a href="https://polyhaven.com/license">CC0</a>.</p>
+          <p>Each wipe starts with a smaller, byte-for-byte crop of the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/plates.md">playground Bayer samples</a>. We unpacked, oriented and cropped four single exposures. The browser develops each comparison from the original photosite counts. No display preview feeds another view.</p>
+          <p class="trial"><a href="https://discuss.pixls.us/t/an-alley-at-seoul/53031">Seoul by lucas facó</a> · <a href="https://discuss.pixls.us/t/play-raw-tree-leaves-under-a-very-nasty-blue-led-lighting/18226">Leaves by Daniel “koolfy” Faucon</a> · <a href="https://discuss.pixls.us/t/neon-staircase-toilet-sign/33920">Neon by Sascha Eden</a> · <a href="https://discuss.pixls.us/t/dealing-with-blue-background/56054">Plumage by Raghu (rmishra)</a>. All four photographs and their adaptations use <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
         </div>
       </section>
     </article>

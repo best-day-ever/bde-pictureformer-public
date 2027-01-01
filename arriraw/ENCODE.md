@@ -6,10 +6,10 @@ This product includes DNG technology under license by Adobe.
 
 ## Create a sequence
 
-From the repository root, use [uv](https://docs.astral.sh/uv/) or open [encode.command](encode.command) on macOS. Try the included scene-linear Rec.709 plate first.
+From the repository root, use [uv](https://docs.astral.sh/uv/) or open [encode.command](encode.command) on macOS. Supply your own scene-linear Rec.709 render. This procedure makes synthetic data for testing the encoder.
 
 ```sh
-./pictureformer encode docs/plates/light.exr sample-dng --format dng --space linear-srgb
+./pictureformer encode /path/to/render.exr sample-dng --format dng --space linear-srgb
 ./pictureformer ui sample-dng/SYN001_C001.0000000.dng --mode manual
 ```
 

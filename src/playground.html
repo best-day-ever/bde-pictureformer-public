@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="A hands-on picture formation study with cinema EXRs, synthetic scenes, live tone controls and a pixel probe.">
+<meta name="description" content="A hands-on picture formation study with real Bayer samples, synthetic scenes, live tone controls and a pixel probe.">
 <title>Pictureformer | Interactive playground</title>
 <style>
 /* Hallmark · shape: app screen · genre: atmospheric · theme: Darkroom (deal 1/3, seed dark-neutral-studio-colour-ddad·f81bba34·2026-12-19·r0) · redesign: full
@@ -148,7 +148,7 @@ summary::marker { color:var(--color-ink-2); }
   .sources { grid-template-columns:minmax(0,1fr); }
   #open-exr small { display:inline; margin-left:var(--space-sm); }
 }
-.plates { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-xs); }
+.plates { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--space-xs); }
 .plates button { position:relative; height:auto; display:flex; align-items:center; gap:var(--space-sm); padding:var(--space-2xs) var(--space-xs); background:var(--color-paper-2); color:var(--color-ink); text-align:left; line-height:1.35; border-bottom:2px solid transparent; }
 .plates canvas { pointer-events:none; width:min(45%,74px); height:auto; aspect-ratio:100/54; }
 .plates small { display:block; font-size:var(--text-xs); color:var(--color-muted); }
@@ -156,11 +156,19 @@ summary::marker { color:var(--color-ink-2); }
 .plates button[aria-busy=true] { color:var(--color-accent); }
 .plates button:active { background:var(--color-rule); }
 @media (hover:hover) { .plates button:hover { background:var(--color-plane); } }
+.stage.camera:not(.zoom):not([data-view=compare]) .image,
+.stage.camera:not(.zoom)[data-view=wipe] { max-width:var(--camera-fit); margin-inline:auto; }
+/* The divider and its pointer math use the stage width. Keep the edges
+   of the fitted picture on the same coordinate system as the divider. */
+.stage.camera:not(.zoom)[data-view=wipe] .mat { padding-inline:0; }
+#site-probe { display:flex; flex-wrap:wrap; gap:var(--space-xs) var(--space-md); font-size:var(--text-sm); color:var(--color-muted); padding-block:var(--space-xs); border-bottom:1px solid var(--color-rule); }
+#site-values { font-variant-numeric:tabular-nums; color:var(--color-ink); }
+#site-warning { color:var(--color-accent); }
 .plate-tools { display:flex; align-items:center; gap:var(--space-md); flex-wrap:wrap; padding-bottom:var(--space-xs); color:var(--color-ink-2); font-size:var(--text-sm); }
 .plate-tools span { margin-right:auto; font-variant-numeric:tabular-nums; }
 .plate-tools button { border:1px solid var(--color-field); color:var(--color-ink); min-width:56px; }
 .plate-tools button:hover,.plate-tools a:hover,.method a:hover { color:var(--color-accent); }
-#load-status:not(:empty),#choose-exr,#choose-film { display:block; padding:var(--space-xs) 0; color:var(--color-ink-2); }
+#load-status:not(:empty),#choose-raw,#choose-film { display:block; padding:var(--space-xs) 0; color:var(--color-ink-2); }
 #plate-file,#film-file { display:block; max-width:100%; margin-top:var(--space-xs); }
 .zoom .mat { overflow:auto; max-height:72vh; }
 .zoom .image { max-width:none; }
@@ -275,7 +283,7 @@ summary::marker { color:var(--color-ink-2); }
           <span>Open EXR<small>or drop here</small></span>
         </button>
         <input id="local-file" type="file" accept=".exr,image/x-exr" hidden>
-        <div class="plates" id="plates" role="group" aria-label="Open EXR examples"></div>
+        <div class="plates" id="plates" role="group" aria-label="Camera RAW samples"></div>
       </div>
       <div class="pair" aria-label="Display transforms" role="group">
         <label>A<select id="side-a" aria-label="A display transform"></select></label>
@@ -284,17 +292,18 @@ summary::marker { color:var(--color-ink-2); }
         <div id="side-b" role="group" aria-label="B display transform"></div>
       </div>
       <p id="print-info" hidden><span>Kodak 500T → 2383 · <a href="why.html#spektrafilm">Tone and colour</a></span><a id="download-spektrafilm" hidden download="500T-2383_LogC4_Rec709.cube">LogC4 LUT ↓</a></p>
-      <p id="assumption" hidden>Uncharacterised RGB. The comparison assumes linear Rec.709 for external transforms only.</p>
+      <p id="assumption" hidden>External views assume linear Rec.709. The camera channels have no fitted colour profile.</p>
       <div role="status"><span id="ref-status"></span><button type="button" id="retry" hidden>Retry</button></div>
       <p id="load-status" role="status"></p>
       <label id="choose-film" hidden>Open spektrafilm/500T-2383_LogC4_Rec709.cube from the downloaded project<input id="film-file" type="file" accept=".cube"></label>
-      <label id="choose-exr" hidden><span id="choose-label"></span><input id="plate-file" type="file" accept=".exr"></label>
+      <label id="choose-raw" hidden><span id="choose-label"></span><input id="plate-file" type="file" accept=".raw"></label>
       <div class="plate-tools" id="plate-tools" hidden>
         <span id="plate-info"></span>
         <select id="layer" aria-label="EXR layer" hidden></select>
         <output id="engine" hidden></output>
         <button type="button" id="save-png" title="Save the full Pictureformer frame as an sRGB PNG" hidden disabled>Save PNG</button>
-        <a id="download-plate" download>Download EXR</a>
+        <a id="original-raw" target="_blank" rel="noopener noreferrer">Original RAW ↗</a>
+        <a id="download-plate" download>Download Bayer crop</a>
         <button id="zoom" type="button" aria-label="Toggle actual pixel size" aria-pressed="false">1:1</button>
       </div>
       <div class="stage" id="stage" data-view="single">
@@ -309,6 +318,9 @@ summary::marker { color:var(--color-ink-2); }
         <div id="wiper" role="slider" aria-label="Wipe position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0" hidden><span aria-hidden="true">‹ ›</span></div>
       </div>
       <div class="scene-note"><p><strong id="scene-title">Enamel sphere.</strong> <span id="scene-note">Follow the reflection across the curved paint and the veil in front.</span></p><span class="small-label" id="coordinates">Pixel probe</span></div>
+      <div id="site-probe" hidden>
+        <span id="site-label"></span><output id="site-values"></output><span id="site-warning"></span>
+      </div>
       <dl class="readings" aria-label="Pixel probe readings">
         <div><dt>Source (linear)</dt><dd id="source-value">Hover or tap image</dd></div>
         <div><dt>Pictureformer (sRGB)</dt><dd id="formed-value">No sample</dd></div>
@@ -353,10 +365,10 @@ summary::marker { color:var(--color-ink-2); }
     <p>The probe reports the source before exposure and the two display previews as 8-bit sRGB values. Pictureformer’s Rec.709 gamma 2.4 output is converted to sRGB for the browser. Use a calibrated monitor and a controlled viewing environment for display judgments.</p>
     <p>Pictureformer (Mix Off) sets Record Mix, Flight and Local mix to zero so each channel follows its own curve. The surround is applied after rendering. Local mix uses a 49 × 49 neighborhood of log RMS intensity in the source records and affects Pictureformer only. Before conversion, the first wedge row uses exact zeroes in its unused color channels.</p>
   </details>
-  <details class="method"><summary>EXR sources and credits</summary>
-    <p>Lamplight and On set are Sony F65 plates from <a href="https://mango.blender.org/production/4-tb-original-4k-footage-available-as-cc-by/">Tears of Steel</a>. The production converted them to linear Rec.709. We reduced the 4K plates to 2048 × 1080. Salvage is a 1920 × 800 VFX composite from the film. © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. These examples are for technical study. The actors retain their likeness rights.</p>
-    <p><a href="https://download.blender.org/archive/gallery/blender-splash-screens/blender-2-81/">The Junk Shop</a> by Alex Treviño, original concept by Anaïs Maamar. The Blender gallery marks the scene <a href="https://creativecommons.org/share-your-work/cclicenses/">CC BY</a> without specifying a version. We rendered the Extended scene in Cycles without compositing. Shanghai is a crop of <a href="https://polyhaven.com/a/shanghai_bund">Shanghai Bund</a> by Greg Zaal, Poly Haven, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. We keep its untagged records in Direct.</p>
-    <p>Each EXR opens in Direct. Select 1:1 to inspect one image pixel per CSS pixel and scroll to pan. Compare links the two views. The small previews always show the Base look. <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/plates.md">Source files and processing notes</a></p>
+  <details class="method"><summary>Camera RAW samples and credits</summary>
+    <p>These are crops of four individual exposures. LibRaw unpacked the original Bayer codes. We rotated the Sony mosaics upright and cropped all four at whole-tile boundaries. Download Bayer crop saves those unsigned 16-bit counts in little-endian row order, without a header. Original RAW opens the photographer’s post. <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/plates.md">File layout and checks</a></p>
+    <p>Move the probe to read the four counts in tile order, before black subtraction. The browser subtracts each site’s black level, averages the two greens and divides all three channels by one common scale. This preserves signed camera RGB with unity gains. Direct skips the camera matrix. Select Pictureformer (Mix Off) for independent display curves. The thumbnails show the Base look at +2 EV.</p>
+    <p><a href="https://discuss.pixls.us/t/neon-staircase-toilet-sign/33920">Neon by Sascha Eden</a> · <a href="https://discuss.pixls.us/t/an-alley-at-seoul/53031">Seoul by lucas facó</a> · <a href="https://discuss.pixls.us/t/play-raw-tree-leaves-under-a-very-nasty-blue-led-lighting/18226">Leaves by Daniel “koolfy” Faucon</a> · <a href="https://discuss.pixls.us/t/dealing-with-blue-background/56054">Plumage by Raghu (rmishra)</a>. The crops and previews retain <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
   </details>
   <details class="method"><summary>OpenEXR decoder licenses</summary>
     <p>OpenEXRCore via <a href="https://www.npmjs.com/package/@scenegrade/exr-wasm">@scenegrade/exr-wasm 0.1.0</a>. Pictureformer adapted the JavaScript wrapper for a classic worker by using the worker’s URL and removing the module export. The WebAssembly binary is unchanged.</p>
@@ -412,12 +424,7 @@ let currentPlate = null;
 let pending = null;
 let zoomed = false;
 let savedBasis = '0';
-const half = Float32Array.from({ length: 65536 }, (_, bits) => {
-  const sign = bits & 32768 ? -1 : 1;
-  const exponent = (bits >>> 10) & 31;
-  const fraction = bits & 1023;
-  return sign * (exponent ? (1 + fraction / 1024) * 2 ** (exponent - 15) : fraction * 2 ** -24);
-});
+let mosaic = null;
 
 let pair = ['pf', 'base'];
 let split = 50;
@@ -588,7 +595,11 @@ $('wiper').addEventListener('keydown', event => {
 });
 
 let quickStep = 2;
-function setDimensions(w, h, source = null) {
+function setDimensions(w, h, source = null, counts = null) {
+  mosaic = counts;
+  $('stage').classList.toggle('camera', !!counts);
+  if (mosaic) $('stage').style.setProperty('--camera-fit', (68 * w/h) + 'vh');
+  else $('stage').style.removeProperty('--camera-fit');
   W = w; H = h; stride = W + 1;
   sourceKey = ''; spatialReady = false; point = null;
   nativeRGB = source || new Float32Array(W * H * 3);
@@ -666,7 +677,7 @@ function cancelLoad() {
   pending = null;
   $('load-status').textContent = '';
   $('error').hidden = true;
-  $('choose-exr').hidden = true;
+  $('choose-raw').hidden = true;
   for (const button of $('plates').querySelectorAll('button')) button.removeAttribute('aria-busy');
 }
 
@@ -685,7 +696,8 @@ function leavePlate() {
 function plateUI() {
   const entry = activePlate();
   $('open-exr').setAttribute('aria-pressed', String(!!localPlate));
-  $('download-plate').hidden = !!localPlate;
+  $('download-plate').hidden = $('original-raw').hidden = !mosaic;
+  $('site-probe').hidden = !mosaic;
   controls.inputSpace.closest('label').hidden = !localPlate;
   $('layer').hidden = !localPlate || ($('layer').options.length === 1 && $('layer').options[0].text === 'RGB');
   $('engine').hidden = !localPlate;
@@ -695,12 +707,15 @@ function plateUI() {
   controls.origin.closest('label').hidden = !!entry;
   $('plate-origin').hidden = !entry || !!localPlate;
   if (entry) {
-    $('origin-name').textContent = entry.origin ? 'Linear Rec.709' : 'Untagged RGB';
+    $('origin-name').textContent = 'Camera RGB';
     $('plate-info').textContent = entry.kind + '  /  ' + W + ' × ' + H;
   }
-  if (entry && !localPlate) {
-    $('download-plate').href = entry.inline ? 'data:image/x-exr;base64,' + entry.inline : 'plates/' + currentPlate + '.exr';
-    $('download-plate').download = currentPlate + '.exr';
+  if (mosaic) {
+    $('plate-info').textContent = entry.kind + ' · ' + (W*2) + ' × ' + (H*2) + ' RAW · Unity WB · No 3×3';
+    $('site-label').textContent = 'RAW counts · ' + entry.cfa;
+    $('original-raw').href = entry.url;
+    $('download-plate').href = entry.inline ? 'data:application/octet-stream;base64,' + entry.inline : 'plates/' + currentPlate + '.raw';
+    $('download-plate').download = currentPlate + '.raw';
   }
   for (const button of $('plates').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.plate === currentPlate));
@@ -725,12 +740,12 @@ async function choosePlate(key, file) {
       for (let i=0; i<raw.length; i++) bytes[i] = raw.charCodeAt(i);
       buffer = bytes.buffer;
     } else if (location.protocol === 'file:') {
-      $('choose-exr').hidden = false;
-      $('choose-label').textContent = 'Open plates/' + key + '.exr from the downloaded project';
+      $('choose-raw').hidden = false;
+      $('choose-label').textContent = 'Open plates/' + key + '.raw from the downloaded project';
       $('plate-file').dataset.key = key;
       return;
     } else {
-      const response = await fetch('plates/' + key + '.exr', {signal:request.signal});
+      const response = await fetch('plates/' + key + '.raw', {signal:request.signal});
       if (!response.ok) throw new Error('Download failed');
       buffer = await response.arrayBuffer();
     }
@@ -739,28 +754,21 @@ async function choosePlate(key, file) {
     const hash = Array.from(digest, v=>v.toString(16).padStart(2,'0')).join('');
     if (hash !== entry.digest) throw new Error('Unexpected image data');
     if (request !== pending) return;
+    const counts = new DataView(buffer);
+    const rgb = cameraRGB(counts, entry.w, entry.h, entry);
     if (!currentPlate) savedBasis = controls.basis.value;
     if (location.protocol !== 'file:') history.replaceState(null, '', '#' + key);
     releaseLocal();
     currentPlate = key;
     scene = key;
     controls.basis.value = '0';
-    setDimensions(entry.w, entry.h);
-    const input = new DataView(buffer);
-    for (let y=0, out=0; y<H; y++) {
-      let i = entry.offset + y * (8 + 6*W) + 8;
-      for (let x=0; x<W; x++, i+=2) {
-        nativeRGB[out++] = half[input.getUint16(i+4*W,true)];
-        nativeRGB[out++] = half[input.getUint16(i+2*W,true)];
-        nativeRGB[out++] = half[input.getUint16(i,true)];
-      }
-    }
+    setDimensions(entry.w, entry.h, rgb, counts);
     plateUI();
     refreshInterface();
     queueRender(true);
   } catch (error) {
     if (request !== pending) return;
-    $('error').textContent = 'Could not load ' + entry.title + '. Select the plate to retry with the matching EXR.';
+    $('error').textContent = 'Could not load ' + entry.title + '. Select the plate to retry with the matching Bayer crop.';
     $('error').hidden = false;
   } finally {
     if (pending === request) {
@@ -1054,6 +1062,15 @@ function render(quick = false) {
 }
 
 function updateProbe() {
+  if (mosaic) {
+    const {cfa, white, black} = activePlate();
+    const sites = point && cameraTile(mosaic, 2 * W, ...point);
+    $('site-values').textContent = sites ? sites.map((v, i) => cfa[i] + ' ' + v).join('  /  ') : 'Hover or tap image';
+    const flags = [];
+    if (sites?.some((v,i) => v >= white[i])) flags.push('At or above white');
+    if (sites?.some((v,i) => v < black[i])) flags.push('Below black');
+    $('site-warning').textContent = flags.join(' · ');
+  }
   for (const { marker } of renderPanels) marker.hidden = !point;
   if (!point) {
     $('coordinates').textContent = 'Pixel probe';
@@ -1103,7 +1120,7 @@ for (const { canvas } of renderPanels) {
 
 function refreshInterface() {
   controls.basis.disabled = sourceOrigin() === 0;
-  $('source-value').previousElementSibling.textContent = sourceInput() >= 5 ? 'Source (log)' : 'Source (linear)';
+  $('source-value').previousElementSibling.textContent = mosaic ? 'Camera RGB (linear)' : sourceInput() >= 5 ? 'Source (log)' : 'Source (linear)';
   $('contrast-value').value = controls.contrast.valueAsNumber.toFixed(2);
   if (controls.basis.disabled) controls.basis.value = '0';
   const { exposure, mix, flight, surround, local } = settings();
