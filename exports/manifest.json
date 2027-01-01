@@ -1,0 +1,42 @@
+{
+  "version": "01",
+  "output": "Rec.709 D65 gamma 2.4 full range",
+  "lut": {
+    "input": "ARRI LogC3 EI800 full range",
+    "basis": "AWG3",
+    "formation": "Direct",
+    "contrast": {
+      "Soft": 0.82,
+      "Base": 1.0,
+      "Firm": 1.16,
+      "Hard": 1.34
+    },
+    "edge": 65,
+    "interpolation": "tetrahedral"
+  },
+  "sha256": {
+    "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/index.html": "0b396644c8e73c297a018703b3c6b5e8fb22adeeade86aa3f2a5d7f6265d65cd",
+    "docs/plates/light.exr": "21285d4273f5d84d4f716a0da4e7ba9d89926fa8249d3dc8d216b83a5032b104",
+    "docs/plates/machine.exr": "211b30c6236e41377768bef3a0814978d7a5abc1a839a27728a61ce2fdc7d81d",
+    "docs/plates/shanghai.exr": "8d22db2b021125f83ea446beec6c003804e47278c03661ac9472640bc4a9865e",
+    "docs/plates/shop.exr": "3a69e08318164fa677b92390dea4d9d154ea7b0f04121ab778cff5653cec12fb",
+    "docs/plates/stage.exr": "2eab8525114e251d6745895c907832bbb014cf473ae0bb8e4b88a2e5c38a7283",
+    "docs/spektrafilm/500T-2383_LogC4_Rec709.cube": "3526a404715f03b690df1c317cc464473f1ee0738a98c126f9c328360058ba8d",
+    "docs/spektrafilm/CHANGELOG.txt": "a5679cb231c3d61c687677226260c7ec986c36e5cfc67cfac9aed3cc6048ea81",
+    "docs/spektrafilm/SPEKTRAFILM_LICENSE.txt": "76d629501783ae52e8d63aee1e054c1e1a9713b9fe7d36fb306e25b1d14b24e9",
+    "docs/studies/backlight.bin": "dda479bb4abf54d2635924b8ebef5ab4da253b9ffd1f89c546f02c9b5db42848",
+    "docs/studies/eyepiece.bin": "02d11e7519ebf1a48468aad98eaf14a2cc55842fcf494d3f4eefa3dfb4d55b01",
+    "docs/studies/leds.bin": "91ba8be1ddf43c57f7468ec17d3d2ad8a8201de3cd4d4ba292413bc9b2cd4087",
+    "docs/studies/portrait.bin": "27893935a4ba815072d1f58df211118913f37d5bb96712e428bef328470b6e55",
+    "docs/studies/skyline.bin": "149dc2028b0962efe11f4187955491fdad951e2a9c86f864524ddc96d47e5389",
+    "docs/why.html": "dc34c806aa26fee78b356d262c98cb5611ca97cfd393616aacbf54abb70382e0",
+    "exports/Pictureformer_01.dctl": "20efd22dcda575cd7b3378db4fcf9f8d43ea7f95dddc69c104618c3678c1d213",
+    "exports/Pictureformer_01.nk": "8494b66b384e77ed6960716205dec948a062748349dd9dc551c47232646282f0",
+    "exports/Pictureformer_01.setting": "d684bb8dbb5e316dac5fa8ca9688aea20591dcb9dee3ff3725c7918acd3b5295",
+    "exports/Pictureformer_01_LogC3_Base.cube": "3a024fcd1abd4c2bee863c3661ca5536099745a776e94e58065c7822a35a6c94",
+    "exports/Pictureformer_01_LogC3_Firm.cube": "ab052deaeeab9a6f7b6240557b359e2769b983e49e53c40f4611c3c1fa8e2a4a",
+    "exports/Pictureformer_01_LogC3_Hard.cube": "c02bfbb254f319ca8f6a082dfcb5a05d8debc404eb93ba0c6c3ba494222c8c1b",
+    "exports/Pictureformer_01_LogC3_Soft.cube": "6908ac2cc294d3d5cfcc628308181362b7b256dac41bff3cc51737f3d7da32ea"
+  }
+}

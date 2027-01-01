@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="406" viewBox="0 0 1200 406" role="img" aria-labelledby="title desc">
+  <title id="title">One 2 × 2 tile in the ALEXA 35 colour chart</title>
+  <desc id="desc">ARRI Helen and John. From top left in reading order, R, green on the red row, green on the blue row, and B. Green code 1307 expands to 1590. Black subtraction leaves 1334.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; font-size: 24px; fill: #f7f5f0 }
+    .note { fill: #c3c4c0; font-size: 21px }
+    .tag { fill: #ffab5d; font-size: 18px; font-weight: 600; letter-spacing: 2px }
+    .head { font-size: 32px; font-weight: 600 }
+    .number { font-family: Menlo, Consolas, monospace; font-size: 31px; font-weight: 600 }
+    .grid { fill: none; stroke: #414342; stroke-width: 1 }
+  </style>
+  <rect width="1200" height="406" fill="#151716"/>
+  <text class="tag" x="48" y="46">ALEXA 35   /   FRAME 0   /   X 740   Y 1800</text>
+  <text class="note" text-anchor="end" x="1152" y="46">One number at each position</text>
+  <g transform="translate(48 0)">
+    <text class="head" y="103">Stored codes</text>
+    <g transform="translate(0 129)">
+      <rect width="151" height="84" rx="5" fill="#ff9b81" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#ff9b81;font-size:21px">R</text>
+      <text class="number" x="136" y="64" text-anchor="end">1020</text>
+    </g>
+    <g transform="translate(157 129)">
+      <rect width="151" height="84" rx="5" fill="#a5dfac" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#a5dfac;font-size:21px">Gr</text>
+      <text class="number" x="136" y="64" text-anchor="end">1307</text>
+    </g>
+    <g transform="translate(0 219)">
+      <rect width="151" height="84" rx="5" fill="#a5dfac" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#a5dfac;font-size:21px">Gb</text>
+      <text class="number" x="136" y="64" text-anchor="end">1269</text>
+    </g>
+    <g transform="translate(157 219)">
+      <rect width="151" height="84" rx="5" fill="#94bdff" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#94bdff;font-size:21px">B</text>
+      <text class="number" x="136" y="64" text-anchor="end">583</text>
+    </g>
+    <text class="note" y="355">13-bit ARRIRAW</text>
+  </g>
+  <g transform="translate(446 0)">
+    <text class="head" y="103">Expanded counts</text>
+    <g transform="translate(0 129)">
+      <rect width="151" height="84" rx="5" fill="#ff9b81" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#ff9b81;font-size:21px">R</text>
+      <text class="number" x="136" y="64" text-anchor="end">1020</text>
+    </g>
+    <g transform="translate(157 129)">
+      <rect width="151" height="84" rx="5" fill="#a5dfac" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#a5dfac;font-size:21px">Gr</text>
+      <text class="number" x="136" y="64" text-anchor="end">1590</text>
+    </g>
+    <g transform="translate(0 219)">
+      <rect width="151" height="84" rx="5" fill="#a5dfac" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#a5dfac;font-size:21px">Gb</text>
+      <text class="number" x="136" y="64" text-anchor="end">1514</text>
+    </g>
+    <g transform="translate(157 219)">
+      <rect width="151" height="84" rx="5" fill="#94bdff" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#94bdff;font-size:21px">B</text>
+      <text class="number" x="136" y="64" text-anchor="end">583</text>
+    </g>
+    <text class="note" y="355">RDD 54 expansion</text>
+  </g>
+  <g transform="translate(844 0)">
+    <text class="head" y="103">After black</text>
+    <g transform="translate(0 129)">
+      <rect width="151" height="84" rx="5" fill="#ff9b81" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#ff9b81;font-size:21px">R</text>
+      <text class="number" x="136" y="64" text-anchor="end">764</text>
+    </g>
+    <g transform="translate(157 129)">
+      <rect width="151" height="84" rx="5" fill="#a5dfac" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#a5dfac;font-size:21px">Gr</text>
+      <text class="number" x="136" y="64" text-anchor="end">1334</text>
+    </g>
+    <g transform="translate(0 219)">
+      <rect width="151" height="84" rx="5" fill="#a5dfac" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#a5dfac;font-size:21px">Gb</text>
+      <text class="number" x="136" y="64" text-anchor="end">1258</text>
+    </g>
+    <g transform="translate(157 219)">
+      <rect width="151" height="84" rx="5" fill="#94bdff" fill-opacity=".12"/>
+      <text x="12" y="29" style="fill:#94bdff;font-size:21px">B</text>
+      <text class="number" x="136" y="64" text-anchor="end">327</text>
+    </g>
+    <text class="note" y="355">Subtract 256 per site</text>
+  </g>
+  <path d="M377 216h46m-15-15 15 15-15 15 M775 216h46m-15-15 15 15-15 15" fill="none" stroke="#ffab5d" stroke-width="3"/>
+</svg>

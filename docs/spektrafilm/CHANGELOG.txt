@@ -1,0 +1,21 @@
+2026-12-19   Best Day Ever
+
+500T-2383_LogC4_Rec709.cube
+Derived from spektrafilm by Andrea Volpato
+https://github.com/andreavolpato/spektrafilm
+Licensed under CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Best Day Ever generated this 65 x 65 x 65 table with spektrafilm LUT
+Creator 0.3.4 at 3bb2c2d2801ff68b92019cf1dbcbb133d60832bc.
+We used the original kodak_vision3_500t and kodak_2383 profiles, with
+no edits to profiles or sample values. We added the attribution header
+and chose a descriptive filename.
+
+Input is full-range ARRI Wide Gamut 4 / LogC4. Output is full-range
+Rec.709, BT.1886 (gamma 2.4). One combined LUT, unity input gain, default
+input and output gamut compression. LUT mode disables grain, halation,
+other spatial effects and automatic exposure. Use tetrahedral interpolation.
+
+SHA-256
+3526a404715f03b690df1c317cc464473f1ee0738a98c126f9c328360058ba8d

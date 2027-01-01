@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ARRIRAW · Pictureformer</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>
+          Pictureformer
+          <em>/ ARRIRAW</em>
+        </h1>
+        <div class="mode segment" aria-label="Starting point">
+          <button data-mode="manual">Manual</button>
+          <button data-mode="arri">ARRI style</button>
+          <button data-mode="direct">Pictureformer</button>
+          <button data-mode="dye">Dye print</button>
+          <button data-mode="spektrafilm" hidden>spektrafilm</button>
+        </div>
+        <span id="camera" class="readout"></span>
+      </header>
+      <div class="grid">
+        <aside id="raw" aria-label="RAW development">
+          <div class="railTitle">
+            <h2>RAW decode</h2>
+            <button class="line" id="pick" aria-pressed="false">Pick 18% grey</button>
+          </div>
+          <p id="sourceInfo" hidden></p>
+          <div id="rawControls"></div>
+          <p id="meta"></p>
+        </aside>
+        <section class="workspace" aria-label="Viewer">
+          <div class="bar">
+            <div class="pair">
+              <label for="inspect">Inspect</label>
+              <select id="inspect"></select>
+            </div>
+            <div class="tools">
+              <div class="segment magnify">
+                <button id="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+                <button id="zoom" aria-pressed="false" title="Show detail or fit frame (F)">Detail</button>
+                <button id="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+              </div>
+              <button class="line" id="pin" disabled>Hold for wipe</button>
+              <button id="focus" class="line" aria-pressed="false" title="Toggle side panels">Focus</button>
+            </div>
+          </div>
+          <div class="surface">
+            <div id="plate" title="Click for 16× detail" style="--wipe: 50%">
+              <img id="frame" alt="Developed frame" />
+              <canvas id="dialFrame" hidden aria-label="Live GPU preview"></canvas>
+              <img id="hold" alt="Held view" hidden />
+              <span id="pinned" hidden></span>
+              <span id="live" hidden></span>
+              <div id="handle" hidden></div>
+              <span id="pairStatus" role="status" hidden></span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step=".1"
+                value="50"
+                aria-label="Wipe position"
+                id="wipe"
+                hidden
+              />
+            </div>
+          </div>
+          <div class="transport" id="transport" hidden>
+            <div class="scrub">
+              <canvas id="buffered" width="1024" height="7" aria-hidden="true"></canvas>
+              <input id="seek" type="range" min="0" step="1" aria-label="Frame" />
+            </div>
+            <div class="deck">
+              <div class="segment">
+                <button id="prev" title="Previous frame (←)" aria-label="Previous frame">◀</button>
+                <button id="play" aria-pressed="false" title="Play or pause (Space)">Play</button>
+                <button id="next" title="Next frame (→)" aria-label="Next frame">▶</button>
+              </div>
+              <div class="pair">
+                <input type="number" id="position" min="0" aria-label="Go to frame" />
+                <span class="readout" id="duration"></span>
+              </div>
+              <label><input id="speed" type="number" min="1" max="120" step="any" aria-label="Playback fps" /> fps</label>
+              <button id="loop" class="line" aria-pressed="true" title="Repeat the selected frame range">Loop</button>
+              <div class="pair">
+                <button id="markIn" title="Set start to current frame (I)">In</button>
+                <span id="bounds" class="readout"></span>
+                <button id="markOut" title="Set end to current frame (O)">Out</button>
+                <button id="fullRange" title="Reset frame range" aria-label="Reset frame range">↺</button>
+              </div>
+              <div class="pair">
+                <button class="line" id="warm" aria-pressed="false" title="Render previews from In through Out">Cache</button>
+                <span class="readout" id="filled"></span>
+                <button id="clearCache" title="Clear cached frames and previews" aria-label="Clear cache">×</button>
+              </div>
+            </div>
+            <details id="cacheSettings">
+              <summary>
+                <span>Cache settings</span>
+                <span class="readout" id="rendererState"></span>
+                <span class="readout" id="resident"></span>
+                <span class="readout" id="playingRate"></span>
+              </summary>
+              <form id="cacheForm">
+                <label>Server MiB
+                  <input id="cacheMB" type="number" min="16" max="32768" step="1" required />
+                </label>
+                <button class="line" id="recommend" type="button">Auto</button>
+                <label>RAW share
+                  <input id="rawShare" type="range" min="10" max="95" step="5" />
+                  <output id="shareValue" for="rawShare"></output>
+                </label>
+                <button class="strong" id="applyCache" type="submit">Apply</button>
+                <label><input id="useMetal" type="checkbox" /> Metal</label>
+                <label><input id="liveGrade" type="checkbox" checked /> Live dials</label>
+                <label id="streamLabel" hidden><input id="stream" type="checkbox" /> Stream · no cache</label>
+                <label id="highRateLabel" hidden><input id="highRate" type="checkbox" /> ProMotion · up to 120 Hz</label>
+                <output id="dialRate"></output>
+                <p id="cacheUse"></p>
+                <p id="cacheHint"></p>
+              </form>
+            </details>
+          </div>
+          <div class="bottom">
+            <span id="range" class="readout"></span>
+            <span id="encoding" class="readout"></span>
+          </div>
+          <div class="bench">
+            <div class="pair" id="recordRoutes">
+              <span>Records</span>
+              <div class="segment" id="routes">
+                <button data-route="native">Native</button>
+                <button data-route="fit">Fit</button>
+                <button data-route="round">Fit + inverse</button>
+              </div>
+            </div>
+            <div class="pair" id="pairTools" hidden>
+              <div class="segment" aria-label="Comparison view">
+                <button data-pair-view="a" aria-keyshortcuts="A" title="Solo side A (A)">A</button>
+                <button data-pair-view="wipe" aria-keyshortcuts="W" title="Show wipe (W)">Wipe</button>
+                <button data-pair-view="b" aria-keyshortcuts="B" title="Solo side B (B)">B</button>
+              </div>
+              <button class="line" id="swap" aria-keyshortcuts="X" aria-pressed="false" title="Swap wipe sides (X)">Swap</button>
+            </div>
+            <div class="pair">
+              <span>Stops</span>
+              <div class="segment" id="bracket">
+                <button data-ev="-2">−2</button>
+                <button data-ev="-1">−1</button>
+                <button data-ev="0">0</button>
+                <button data-ev="1">+1</button>
+                <button data-ev="2">+2</button>
+              </div>
+            </div>
+          </div>
+          <div class="scope">
+            <canvas id="scope" width="1024" height="90" aria-label="Displayed preview histogram"></canvas>
+            <div>
+              <small>Preview RGB</small>
+              <span id="scopeNote">0 – 255</span>
+            </div>
+          </div>
+          <div class="bottom actions">
+            <div class="pair">
+              <button class="line" id="undo">Undo</button>
+              <button class="line" id="redo">Redo</button>
+              <button class="line" id="reset">Reset mode</button>
+            </div>
+            <div class="pair">
+              <button class="line" id="all">Export all</button>
+              <button class="strong" id="save">Export stage EXR</button>
+            </div>
+          </div>
+          <p id="message" role="status"></p>
+        </section>
+        <aside id="formation" aria-labelledby="formationTitle">
+          <div class="railTitle">
+            <h2 id="formationTitle">Picture formation</h2>
+            <select aria-label="Output" id="output"></select>
+          </div>
+          <section id="ocioPanel" hidden>
+            <label for="ocioTarget" id="ocioSource"></label>
+            <select id="ocioTarget" aria-label="OCIO output space or display view"></select>
+            <p id="ocioNote"></p>
+          </section>
+          <section id="library" aria-label="Look presets">
+            <div class="segment" id="families" aria-label="Look family"></div>
+            <div id="contact"></div>
+            <p id="lookNote" aria-live="polite"></p>
+          </section>
+          <div id="timing">
+            <small>Print timing</small>
+            <div id="looks" class="segment" aria-label="Dye print settings"></div>
+          </div>
+          <div id="comparisons" hidden>
+            <h3>Inspect</h3>
+            <div id="quickViews"></div>
+            <p id="filmNote" hidden>
+              <span id="filmLutNote" hidden>
+                The fixed 500T → 2383 LUT uses Andrea Volpato’s spektrafilm. Feed it AWG4 LogC4 via Fit
+                or a Resolve EXR. For an editable negative, try Stocks above.
+              </span>
+              <span id="filmSetup" hidden>
+                Enable the spektrafilm layer comparison with <code>uv run --script arriraw/film_layers.py clip.mxf</code>.
+              </span>
+            </p>
+            <h3>Form these records</h3>
+            <div class="segment">
+              <button data-form="picture">Pictureformer</button>
+              <button data-form="dye">Dye print</button>
+            </div>
+            <p id="formNote">Keep this decode and change the response. Choose Native under the frame to bypass the fit.</p>
+          </div>
+          <section id="filmLayers" aria-label="Film layer routes" hidden>
+            <h3>A · Native</h3>
+            <p>
+              Black-corrected, white-balanced, grey-referenced linear R/G/B records drive the corresponding film
+              layer exposures. This approximates layer exposure without measured spectral recovery.
+            </p>
+            <label for="comparison">B · Comparison route</label>
+            <select id="comparison">
+              <option value="fit">Fit + spectral</option>
+              <option value="matrix">Fit only</option>
+              <option value="round">Fit + inverse</option>
+            </select>
+            <p id="comparisonNote"></p>
+            <p>
+              Andrea Volpato’s spektrafilm model develops and scans both sides through 500T → 2383. The final
+              preview uses Rec.709 gamma 2.4. Grain and spatial effects are off.
+            </p>
+            <div id="pairStats" class="readout" role="status" hidden></div>
+          </section>
+          <div id="printControls"></div>
+          <p id="description"></p>
+        </aside>
+      </div>
+    </main>
+    <script>
+      /*DEVELOPER*/
+    </script>
+  </body>
+</html>

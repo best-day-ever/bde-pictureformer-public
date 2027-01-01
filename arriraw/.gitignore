@@ -1,0 +1,5 @@
+*.[mM][xX][fF]
+*.[eE][xX][rR]
+*.npy
+*.cub
+recipe.json

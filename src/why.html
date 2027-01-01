@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Explore camera colour fits, film, Bayer reconstruction and Pictureformer with interactive spectra, a red enamel exposure study and measured SDR comparisons.">
+<title>Why mix the channels? | BDE Pictureformer</title>
+<style>
+/* Hallmark · shape: editorial · genre: atmospheric · theme: Darkroom (existing) · hero: Stage · signature: linked enamel studies · nav: wordmark and playground · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: V, keep the same exposure and equal surrounds on both samples */
+/* Hallmark · hero-review: fix · 2 findings · 2 resolved · common tighter crop and specific viewing cue */
+/* Hallmark · finish-review: subagent · heading leading, linked exposure study and more specific section titles */
+/*DARKROOM*/
+:root {
+  --article-size:clamp(1.075rem,1.3vw,1.25rem);
+  --article-gap:clamp(32px,6vw,88px);
+  --measure:60ch;
+}
+
+.wordmark { font:var(--display-weight) var(--text-2xl)/1 var(--font-display); color:var(--color-ink); text-transform:uppercase; text-decoration:none; }
+.masthead { min-height:84px; }
+.links a { font-size:var(--text-md); }
+article { font-size:var(--article-size); line-height:1.55; }
+article a,.links a:hover,.footer a:hover { color:var(--color-accent); }
+article a:hover { color:var(--color-ink); }
+h1,h2,h3 { overflow-wrap:break-word; min-width:0; }
+h1 { font-size:clamp(4rem,6.6vw,6.1rem); line-height:1.02; max-width:12ch; }
+h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
+.exhibit { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.65fr); align-items:center; gap:var(--article-gap); padding-block:var(--article-gap); }
+.exhibit p { color:var(--color-ink-2); max-width:31ch; margin-block:var(--space-lg); }
+.exhibit figure { min-width:0; margin:0; }
+#pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-xs); background:var(--mat-default); padding:var(--space-xs); }
+#pair canvas { display:block; width:100%; height:auto; }
+.exhibit figcaption { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-block:var(--space-xs) var(--space-md); font-size:var(--text-md); color:var(--color-ink-2); text-align:center; }
+.exhibit figcaption small { color:var(--color-muted); font-size:var(--text-sm); margin-left:var(--space-xs); }
+.exhibit label { display:grid; grid-template-columns:auto minmax(0,1fr) 4.5em; gap:var(--space-md); align-items:center; font-size:var(--text-md); }
+.exhibit output { text-align:right; color:var(--color-accent); font-variant-numeric:tabular-nums; }
+.exhibit a { font-size:var(--text-md); }
+@media (max-width:60rem) {
+  .exhibit { grid-template-columns:minmax(0,1fr); gap:var(--space-lg); }
+  h1 { max-width:none; font-size:clamp(3rem,8vw,4.75rem); }
+  .exhibit p { margin-block:var(--space-sm); max-width:50ch; }
+}
+@media (max-width:40rem) {
+  :root { --gutter:16px; }
+  .masthead { min-height:68px; }
+  .brand span { display:none; }
+  .exhibit figcaption small { display:block; margin:0; }
+  .exhibit label { gap:var(--space-xs); }
+  #pair { gap:var(--space-2xs); padding:var(--space-2xs); }
+  input[type=range] { height:44px; }
+}
+.chapter {
+  display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.65fr);
+  gap:var(--article-gap); padding-block:var(--article-gap); border-top:1px solid var(--color-rule);
+}
+.chapter h2 { align-self:start; max-width:17ch; text-wrap:balance; }
+@media (min-width:61rem) {
+  .chapter h2 { position:sticky; top:var(--space-xl); }
+  .exhibit { padding-block:calc(var(--article-gap) + var(--space-lg)) calc(var(--article-gap) - var(--space-lg)); }
+  .chapter:first-of-type { padding-top:clamp(56px,4.5vw,68px); }
+}
+.copy { min-width:0; color:var(--color-ink-2); }
+.copy p { max-width:var(--measure); }
+.copy p + p { margin-top:1em; }
+.copy strong { font-weight:400; color:var(--color-ink); }
+.copy h3 { font:400 var(--text-xl)/1.3 var(--font-body); color:var(--color-ink); margin-bottom:var(--space-xs); }
+.copy h3:not(:first-child) { margin-top:var(--space-xl); }
+.trial { font-size:var(--text-md); }
+.spectrum {
+  margin:var(--space-lg) 0;
+  padding:clamp(12px,3vw,24px);
+  border:1px solid var(--color-rule);
+  background:var(--color-paper-2);
+  font-variant-numeric:tabular-nums;
+}
+.spectrum figcaption { color:var(--color-ink); }
+.spectrum-lines {
+  --plot-height:clamp(72px,12vw,124px);
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  margin:var(--space-md) 0;
+  background:linear-gradient(to top,var(--color-rule) 1px,transparent 1px) left top/100% var(--plot-height) no-repeat,
+             linear-gradient(to top,var(--color-rule) 1px,transparent 1px) left top/100% calc(var(--plot-height) / 2) no-repeat;
+  text-align:center;
+}
+.spectrum-lines > div:last-child { grid-column:5; }
+.spectrum-lines > div::before {
+  content:"";
+  display:block;
+  width:clamp(7px,1.65vw,14px);
+  height:var(--plot-height);
+  margin:0 auto var(--space-xs);
+  background:linear-gradient(to top,var(--line-color) calc(var(--line-power) * 50%),transparent 0);
+}
+.spectrum dt { color:var(--color-muted); font-size:var(--text-sm); }
+.spectrum dd { margin:0; color:var(--color-ink); }
+.spectrum-lines dd { font-size:var(--text-md); }
+.spectrum-control { display:grid; grid-template-columns:auto minmax(0,1fr) 6ch; align-items:center; gap:var(--space-xs); font-size:var(--text-sm); }
+.spectrum-control output { color:var(--color-accent); text-align:right; }
+.spectrum-readings {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-md);
+  margin:var(--space-sm) 0 0;
+  padding-top:var(--space-sm);
+  border-top:1px solid var(--color-rule);
+}
+.spectrum-readings dd { font-size:var(--text-xl); }
+.spectrum-method { margin-top:var(--space-sm); font-size:var(--text-md); }
+.spectrum-method summary { color:var(--color-accent); width:fit-content; }
+.spectrum-method p { margin-top:var(--space-xs); }
+.spectrum-weights { margin:var(--space-xs) 0; padding-left:1.25em; font-variant-numeric:tabular-nums; }
+.measurements { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:var(--text-md); margin-top:var(--space-lg); }
+.measurements th,.measurements td { border-bottom:1px solid var(--color-rule); padding:var(--space-sm) 0; font-weight:400; text-align:right; }
+.measurements th:first-child { text-align:left; }
+.measurements thead th { font-size:var(--text-sm); color:var(--color-muted); }
+.measurements tbody tr:first-child { color:var(--color-ink); }
+.measurements canvas { width:clamp(38px,4vw,60px); height:1.55em; margin-right:var(--space-sm); vertical-align:middle; }
+.measurements td span { display:inline-block; min-width:3.25em; vertical-align:middle; }
+.measurements + .note { margin-block:var(--space-md) var(--space-lg); font-size:var(--text-md); color:var(--color-muted); }
+.footer { display:flex; flex-wrap:wrap; gap:var(--space-lg); padding-block:var(--space-xl); color:var(--color-muted); border-top:1px solid var(--color-rule); }
+.footer a:first-child { margin-right:auto; color:var(--color-accent); }
+@media (max-width:60rem) {
+  .chapter { grid-template-columns:minmax(0,1fr); gap:var(--space-lg); }
+  .chapter h2 { max-width:26ch; }
+  .chapter .copy { max-width:var(--measure); }
+}
+@media (max-width:40rem) {
+  .measurements { font-size:var(--text-sm); }
+  .measurements td span { min-width:0; }
+  .measurements canvas { display:block; margin:0 0 var(--space-2xs) auto; width:clamp(40px,11vw,60px); }
+  .footer { gap:var(--space-md); }
+}
+.contents {
+  display:flex; flex-wrap:wrap; gap:0 var(--space-lg); align-items:center;
+  padding-block:var(--space-sm); border-top:1px solid var(--color-rule);
+  font-size:var(--text-md);
+}
+.contents a { display:inline-flex; align-items:center; min-height:44px; color:var(--color-ink-2); text-decoration-color:var(--color-field); }
+.contents a:hover { color:var(--color-accent); }
+.copy details { margin-block:var(--space-md); font-size:var(--text-md); max-width:68ch; }
+.copy details:last-child { margin-bottom:0; }
+.copy details p { max-width:66ch; }
+.copy summary { padding-block:var(--space-sm); color:var(--color-accent); }
+.copy summary:hover { color:var(--color-ink); }
+.maths { border-block:1px solid var(--color-rule); }
+.maths[open] { padding-bottom:var(--space-md); }
+.maths[open] summary { margin-bottom:var(--space-xs); }
+.equation {
+  margin-block:var(--space-md); padding-left:var(--space-md); border-left:2px solid var(--color-accent);
+  color:var(--color-ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.equation p + p { margin-top:.4em; }
+.protocol { padding-left:1.35em; margin-block:var(--space-md); max-width:var(--measure); }
+.protocol li { padding-left:var(--space-xs); margin-block:var(--space-md); }
+.protocol li::marker { color:var(--color-accent); }
+.mosaic {
+  background:var(--color-paper-2); padding:clamp(12px,3vw,24px); margin:var(--space-lg) 0;
+  border:1px solid var(--color-rule); font-size:var(--text-md); font-variant-numeric:tabular-nums;
+}
+.mosaic figcaption { color:var(--color-ink); }
+.cfa-study { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:var(--space-lg); margin-block:var(--space-md); }
+.cfa { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; }
+.cfa > * {
+  display:grid; place-items:center; aspect-ratio:1; font-style:normal; font-weight:400;
+  font-size:var(--text-sm); color:var(--color-muted); background:var(--color-paper-3);
+}
+.cfa b { color:#ffb5a9; background:#502b26; }
+.cfa i { color:#abe0a2; background:#263c2d; }
+#red-site { background:#ffc1aa; color:#341806; }
+.mosaic dl { margin:0; }
+.mosaic dt { font-size:var(--text-sm); color:var(--color-muted); }
+.mosaic dd { margin:0 0 var(--space-xs); color:var(--color-ink); font-size:var(--text-xl); }
+.red-control { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:var(--text-sm); margin-top:var(--space-md); }
+.red-control output { color:var(--color-accent); }
+.red-control input { grid-column:1 / -1; }
+.mosaic .equation { margin-bottom:0; }
+@media (max-width:40rem) {
+  .contents { column-gap:var(--space-md); }
+  .cfa-study { grid-template-columns:1fr; gap:var(--space-md); }
+  .cfa { width:min(100%, 300px); justify-self:center; }
+  .mosaic .equation { padding-left:var(--space-xs); font-size:var(--text-sm); }
+}
+.study { margin:var(--space-lg) 0; font-size:var(--text-md); font-variant-numeric:tabular-nums; }
+.study figcaption { display:block; line-height:1.55; margin-top:var(--space-sm); color:var(--color-muted); }
+.study figcaption strong { color:var(--color-ink); }
+.study-frame { position:relative; isolation:isolate; overflow:hidden; background:var(--mat-default); }
+.study canvas { display:block; width:100%; height:auto; }
+.study[data-study=leds] canvas,.study[data-study=eyepiece] canvas { image-rendering:pixelated; }
+.study canvas + canvas { position:absolute; inset:0; clip-path:inset(0 0 0 var(--cut,50%)); }
+.seam { position:absolute; inset-block:0; left:var(--cut,50%); width:36px; transform:translateX(-50%); pointer-events:none; }
+.seam::before { content:""; position:absolute; inset-block:0; left:calc(50% - 1px); width:2px;
+  background:var(--cursor-ink); box-shadow:0 0 3px var(--cursor-shadow); }
+.seam::after { content:'‹  ›'; white-space:pre; position:absolute; bottom:10%; left:50%; transform:translateX(-50%);
+  color:var(--cursor-ink); background:var(--cursor-shadow); border:1px solid currentColor; border-radius:50%;
+  font-size:var(--text-lg); line-height:1; width:34px; height:34px; display:grid; place-items:center; }
+.study-frame .wipe { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+.study-frame:focus-within { outline:2px solid var(--color-focus); outline-offset:3px; }
+.study-choices { display:grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items:stretch; }
+.study-choices button { min-height:44px; padding:var(--space-xs) var(--space-2xs); color:var(--color-ink-2); }
+.study-choices .view-left { text-align:left; padding-left:0; }
+.study-choices .view-right { text-align:right; padding-right:0; }
+.study-choices button:is(:hover,[aria-pressed=true]),.study output,.study-loader button { color:var(--color-accent); }
+.study-controls { padding-block:var(--space-xs); border-bottom:1px solid var(--color-rule); }
+.ev-line { display:grid; grid-template-columns:auto minmax(0,1fr) 4.7em; align-items:center; gap:var(--space-sm); }
+.ev-line output { text-align:right; }
+.alternate { display:flex; align-items:center; gap:var(--space-xs); min-height:40px; cursor:pointer; }
+.alternate input { accent-color:var(--color-accent); width:18px; height:18px; }
+.spot { display:flex; flex-wrap:wrap; gap:var(--space-xs) var(--space-lg); margin-block:var(--space-sm); font-size:var(--text-sm); }
+.spot span { display:inline-flex; gap:var(--space-xs); align-items:center; }
+.spot span::before { content:""; width:1.75em; height:1.4em; background:var(--sample); }
+.study-frame[aria-busy=true]::after { content:"Rendering…"; position:absolute; bottom:0; right:0; pointer-events:none;
+  font-size:var(--text-sm); padding:var(--space-2xs) var(--space-xs); background:var(--cursor-shadow); color:var(--cursor-ink); }
+.study-loader { background:var(--color-paper-2); display:grid; justify-items:center; align-content:center; padding:var(--space-md);
+  text-align:center; gap:var(--space-xs); aspect-ratio:16/9; }
+.study-loader input { min-width:0; max-width:100%; }
+.study [hidden] { display:none; }
+@media (max-width:40rem) {
+  .study-choices button,.study figcaption { font-size:var(--text-sm); }
+  .study-choices button { min-height:48px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <div class="brand"><a class="wordmark" href="index.html">Pictureformer</a><span>BDE / Study 01</span></div>
+    <nav class="links" aria-label="Study"><a href="index.html">Playground</a></nav>
+  </header>
+  <template id="study-template">
+    <div class="study-ui" hidden>
+      <div class="study-choices" role="group">
+        <button type="button" class="view-left" data-at="100"></button>
+        <button type="button" data-at="50">Split</button>
+        <button type="button" class="view-right" data-at="0"></button>
+      </div>
+      <div class="study-frame">
+        <canvas aria-hidden="true"></canvas>
+        <canvas aria-hidden="true"></canvas>
+        <span class="seam" aria-hidden="true"></span>
+        <input class="wipe" type="range" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="study-controls">
+        <label class="ev-line">Exposure<input type="range" min="-6" max="6" step=".125"><output></output></label>
+        <label class="alternate" hidden><input type="checkbox"><span></span></label>
+      </div>
+    </div>
+    <div class="study-loader" role="status">
+      <span>Loading the image…</span>
+      <button type="button" hidden>Retry</button>
+      <input type="file" accept=".bin" hidden>
+    </div>
+  </template>
+  <main>
+    <article>
+      <header class="exhibit">
+        <div>
+          <h1>Why mix the channels?</h1>
+          <p>Raise exposure and watch the red paint around each reflection.</p>
+          <a id="open-wipe" href="index.html?wipe=base-pf&amp;ev=2">Try the full wipe</a>
+        </div>
+        <figure id="experiment" hidden>
+          <div id="pair">
+            <canvas width="330" height="330" aria-label="Red enamel with independent channel responses"></canvas>
+            <canvas width="330" height="330" aria-label="Same enamel with Pictureformer’s default mix"></canvas>
+          </div>
+          <figcaption><span>Pictureformer<small>Mix Off</small></span><span>Pictureformer<small>14% mix</small></span></figcaption>
+          <label>Exposure<input id="gain" type="range" min="-3" max="6" step=".125" value="2"><output for="gain" id="reading"></output></label>
+        </figure>
+        <noscript>Enable JavaScript to change the exposure of the two enamel samples.</noscript>
+      </header>
+      <nav class="contents" aria-label="In this article">
+        <a href="#skyline">City lights</a>
+        <a href="#colourimetry">Colourimetry</a>
+        <a href="#spectra">Two spectra</a>
+        <a href="#film">Film</a>
+        <a href="#debayer">Debayering</a>
+        <a href="#formation">The maths</a>
+        <a href="#measurements">Measurements</a>
+        <a href="#renderers">Other transforms</a>
+        <a href="#portrait">Skin</a>
+        <a href="#raw-test">RAW experiment</a>
+      </nav>
+      <section class="chapter">
+        <h2>Paint or sticker?</h2>
+        <div class="copy">
+          <p>Start at the white reflection. Look down and right. The changing red tells you how the ball turns away from the light. Flatten that gradient and the reflection can look like a white sticker.</p>
+          <p>On the left, Pictureformer (Mix Off) sets Record Mix, Flight and Local mix to zero. Each channel follows its own curve. On the right, a strong signal in one channel can lift the other two. <strong>We give up some redness to keep a change in illumination visible.</strong> If you lose the distinction between the reflection and the paint, we have gone too far.</p>
+          <p>In his <a href="https://github.com/sobotka/AgX-S2O3/discussions/2">discussion of gradients</a>, Troy Sobotka asks how changes across an image affect the shapes we see. His <a href="https://github.com/sobotka/scise/wiki/Picture-Formation">definition of picture formation</a> includes the operations that produce those visual cues. That question led us to build this test. The <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/model.py">equations</a> are our own.</p>
+          <p>In a <a href="https://pubmed.ncbi.nlm.nih.gov/21873616/">2011 experiment</a>, Marlow, Kim and Anderson moved or rotated highlights relative to the surrounding shading. They wrote, <q>Both manipulations reduced perceived gloss.</q> Here we keep the reflection in place and change the gradient around it. Whether that also changes the impression of gloss is a question for the viewer.</p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <h2>Red has a ceiling</h2>
+        <div class="copy">
+          <p>Turn the red primary all the way up in our idealised <a href="https://registry.color.org/rgb-registry/bt709">Rec.709 display model</a>. Leave green and blue off. You have reached <strong>21.26% of white luminance</strong>. A red lamp in the scene can still get a hundred times brighter. How can the screen show the difference?</p>
+          <p>With independent curves, a zero green or blue input stays at zero. Once red is close to its limit, very little changes on screen. Pictureformer lets the other primaries contribute more as exposure rises. That gives the lamp a brighter centre. It can also turn a deeply coloured stage light pastel too soon.</p>
+          <details class="maths">
+            <summary>Where the 21.26% comes from</summary>
+            <p>Assume D65 white and zero black. Raise each gamma 2.4 code to the power 2.4 to obtain linear display light. Apply the <a href="https://www.w3.org/TR/2025/REC-WCAG21-20250506/relative-luminance.html">linear RGB luminance weights</a> for these primaries.</p>
+            <p class="equation">Y = 0.2126 R + 0.7152 G + 0.0722 B</p>
+            <p>White (1, 1, 1) gives 1. Pure red (1, 0, 0) gives 0.2126. That ratio concerns light coming off the display. It tells us neither the lamp’s power on set nor how bright the patch looks to a viewer.</p>
+          </details>
+          <figure class="study" data-study="skyline" id="skyline" data-ev="-1" data-left="Mix Off" data-right="Pictureformer">
+            <figcaption><strong>Shanghai Bund.</strong> Drag the divider over the red windows and the violet tower. Lower exposure until you can pick out individual lights. Select either name to see that view alone. The panorama’s primaries are unknown, so both sides use its RGB directly. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=-1#shanghai">Full frame</a></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="chapter" id="colourimetry">
+        <h2>The colourimetry problem</h2>
+        <div class="copy">
+          <p>Imagine the same red car under a tungsten lamp and a narrow-band LED. We want the paint to stay recognisable, and we want to see the light change as the bonnet turns. <strong>Which differences in the light actually reach Pictureformer?</strong></p>
+          <h3>What a photosite keeps</h3>
+          <p>A filtered photosite collects charge during an exposure. Its <a href="https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf#page=7">response depends on wavelength</a>. Photons at different wavelengths carry different amounts of energy, and the detector converts some to electrons more efficiently than others. Even a perfectly linear RAW value gives us just one weighted sum at that site.</p>
+          <details class="maths">
+            <summary>From photons to a RAW number</summary>
+            <p>In the <a href="https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf#page=8">EMVA 1288 linear model, equations 4–6</a>, let N be the number of incident photons in each wavelength band and η the effective quantum efficiency for that band. Let K be the gain in digital units per electron.</p>
+            <p class="equation">Mean code = dark signal + K × Σ (η × N)</p>
+            <p>Suppose 1,000 photons arrive in one band, η = 0.4, K = 0.5 and the dark signal is 64. We expect 400 electrons from the light and a code of 264. A second band with η = 0.2 would need twice as many photons to give the same reading. This simplified example assumes linear response below saturation and averages over noise.</p>
+          </details>
+          <h3>What a colour fit asks for</h3>
+          <p>For a colour match we want a different set of sums, the <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE standard observer’s X, Y and Z</a>. Y weights the spectrum for photopic luminance. An exact linear conversion for every spectrum requires the camera sensitivities to span the same space as those three weighting functions. This is the <a href="https://arxiv.org/pdf/2005.06421#page=1">Luther condition</a>.</p>
+          <p>When that condition fails, we can fit a matrix to examples. The <a href="https://colour.readthedocs.io/en/v0.4.7/generated/colour.matrix_idt.html">Colour implementation</a> takes camera sensitivities, an illuminant and a training set that defaults to 190 samples. A good match there can leave an error under a different lamp. A fit helps match cameras, but its accuracy depends on the spectra we ask it to handle.</p>
+          <h3>Where we enter today</h3>
+          <p>In a typical camera-to-log workflow the camera has already applied a colour conversion. <a href="https://www.arri.com/en/learn/image-science/reveal-color-science">ARRI describes two distinct steps</a>. ADA-7 reconstructs <q>camera-native RGB image data</q> from ARRIRAW. ACE4 takes that RGB into ARRI Wide Gamut 4. Decoding the <a href="https://www.arri.com/resource/blob/278790/dc29f7399c1dc9553d329e27f1409a89/2022-05-arri-logc4-specification-data.pdf#page=6">LogC4 curve</a> leaves us in AWG4.</p>
+          <p><strong>Direct starts with the channels we receive.</strong> It can skip a further conversion. It cannot reach back through the file to the mosaic. Even the F65 plates in this viewer arrived as <a href="https://mango.blender.org/production/4-tb-original-4k-footage-available-as-cc-by/">scene-linear Rec.709</a>. We have no general way to turn those files back into the original sensor measurements or the spectrum that lit the set.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="spectra">
+        <h2>Same RGB, different Y</h2>
+        <div class="copy" id="spectral-example">
+          <p>For this example we invented a camera with three simple spectral sensitivities. Aim it at a uniform patch lit by narrow spectral lines. Move the slider to trade one spectrum for another. Total radiant power stays at three units. Watch the camera readings and the <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">standard observer’s Y</a>.</p>
+          <figure class="spectrum" aria-labelledby="spectrum-caption">
+            <figcaption id="spectrum-caption">Relative radiant power by wavelength</figcaption>
+            <dl class="spectrum-lines">
+              <div style="--line-color:#9c95fc;--line-power:1"><dt>450 nm</dt><dd data-line-power>1.00</dd></div>
+              <div style="--line-color:#6cd8cb;--line-power:0"><dt>500 nm</dt><dd data-line-power>0.00</dd></div>
+              <div style="--line-color:#b4d975;--line-power:2"><dt>550 nm</dt><dd data-line-power>2.00</dd></div>
+              <div style="--line-color:#ec765c;--line-power:0"><dt>650 nm</dt><dd data-line-power>0.00</dd></div>
+            </dl>
+            <div class="spectrum-control" hidden>
+              <label for="spectrum-blend">Blend A to B</label>
+              <input id="spectrum-blend" type="range" min="0" max="100" value="0">
+              <output for="spectrum-blend" id="spectrum-fraction">0% B</output>
+            </div>
+            <dl class="spectrum-readings">
+              <div><dt>Camera RGB</dt><dd id="spectrum-rgb">(1, 1, 1)</dd></div>
+              <div><dt>Relative CIE Y</dt><dd id="spectrum-y" aria-live="polite">2.028</dd></div>
+            </dl>
+          </figure>
+          <p>In wavelength order, A has powers (1, 0, 2, 0) and B has (0, 2, 0, 1). Both give the camera <strong>RGB (1, 1, 1)</strong>. Relative CIE Y is 2.028 for A and 0.753 for B. Any fit using only the camera RGB must give the same answer for both spectra, so it cannot recover both Y values.</p>
+          <details class="spectrum-method">
+            <summary>Show the weights and arithmetic</summary>
+            <p>Each wavelength has an invented camera response (R, G, B) per unit of power and a CIE standard observer weight ȳ.</p>
+            <ul class="spectrum-weights">
+              <li>450 nm · RGB (0, 0, 1) · ȳ 0.038</li>
+              <li>500 nm · RGB (0, 0.5, 0.5) · ȳ 0.323</li>
+              <li>550 nm · RGB (0.5, 0.5, 0) · ȳ 0.9949501</li>
+              <li>650 nm · RGB (1, 0, 0) · ȳ 0.107</li>
+            </ul>
+            <p>Multiply each line's power by its weights and add the contributions to each channel. A gives one unit of blue at 450 nm and one unit each of red and green at 550 nm. B gives one unit each of green and blue at 500 nm and one unit of red at 650 nm.</p>
+            <p>For relative Y, A gives 1 × 0.038 + 2 × 0.9949501 = 2.0279002. B gives 2 × 0.323 + 1 × 0.107 = 0.753. The power units set the scale of Y. Even the midpoint, 1.39045, misses each target by about 0.63745. Move the answer closer to either target and the other error grows.</p>
+            <p class="trial">Four unmodified ȳ values from <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE (2019), CIE 1931 2° standard observer, Table 6</a>. <a href="https://doi.org/10.25039/CIE.DS.xvudnb9b">DOI 10.25039/CIE.DS.xvudnb9b</a>. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="chapter" id="film">
+        <h2>What film does with red</h2>
+        <div class="copy">
+          <p>Follow the same red reflection onto a colour negative. Light passes through a stack of sensitive layers. During development, the red-sensitive layers form cyan dye. More cyan density means less red light passes through that part of the negative when it is printed or scanned. <a href="https://www.kodak.com/content/products-brochures/Film/Exploring-the-Color-Image.pdf#page=45">Kodak describes the three dye records</a> in <cite>Exploring the Color Image</cite>, p. 40.</p>
+          <p>There are two different spectral questions here. Which wavelengths exposed the stock? Which wavelengths get through the developed dyes? <a href="https://www.kodak.com/content/products-brochures/Film/VISION3_5219_7219_Technical-data.pdf#page=4">Kodak’s VISION3 500T data sheet</a> plots the sensitivity and dye-density curves side by side. The dye curves overlap. A scanner’s red reading can therefore depend on several dyes.</p>
+          <details class="maths">
+            <summary>Read a stop on the negative</summary>
+            <p>On <a href="https://www.kodak.com/content/products-brochures/Film/VISION3_5219_7219_Technical-data.pdf#page=3">Kodak’s characteristic curves</a>, go right by log₁₀(2) ≈ 0.301 for a one-stop increase in exposure. Read the change in density vertically. The same step can give a different density change on a steep part of the curve and near a shoulder.</p>
+            <p>Try tracing the red and green curves from different starting exposures. Even if you double both exposures, their densities need not change by equal amounts.</p>
+          </details>
+          <p>The useful analogy for us is the order of events. Film builds its own selective records and develops them before the scan. We want to try shaping the camera’s own records before its colour conversion too. <strong>Record Mix is our design choice.</strong> It does not simulate the chemistry of 5219 or recover a spectrum from three densities.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="debayer">
+        <h2>What if we debayer it ourselves?</h2>
+        <div class="copy">
+          <p>In a <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=1">Bayer mosaic</a> each site samples just one of three channels. A debayer estimates the other two. If we control that step, we can choose how to fill in the missing samples and where to take our RGB values. We could feed the reconstructed channels straight into formation, before fitting them to a standard observer. If a decoder already exposes that intermediate RGB, we can test the idea with its debayer first.</p>
+          <h3>One missing green sample</h3>
+          <p>At the centre of this synthetic crop the sensor measured red. The four nearest greens average 0.30. A bilinear debayer assigns that value to the missing green. <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=2">Malvar, He and Cutler</a> also use the detail measured in red, adding half the difference between the centre red and the average of the four reds two sites away.</p>
+          <figure class="mosaic" aria-labelledby="cfa-title">
+            <figcaption id="cfa-title">Estimating green at a red site</figcaption>
+            <div class="cfa-study">
+              <div class="cfa" aria-hidden="true">
+                <span>R</span><span>G</span><b>0.20</b><span>G</span><span>R</span>
+                <span>G</span><span>B</span><i>0.20</i><span>B</span><span>G</span>
+                <b>0.20</b><i>0.30</i><b id="red-site">0.60</b><i>0.30</i><b>0.20</b>
+                <span>G</span><span>B</span><i>0.40</i><span>B</span><span>G</span>
+                <span>R</span><span>G</span><b>0.20</b><span>G</span><span>R</span>
+              </div>
+              <div>
+                <dl>
+                  <dt>Bilinear green</dt><dd>0.30</dd>
+                  <dt>Gradient-corrected green</dt><dd id="estimate" aria-live="polite">0.50</dd>
+                </dl>
+                <div class="red-control" hidden>
+                  <label for="centre">Centre red</label>
+                  <output for="centre" id="centre-value">0.60</output>
+                  <input id="centre" type="range" min="0" max="1" value=".60" step=".02">
+                </div>
+              </div>
+            </div>
+            <p class="equation" id="green-math">0.30 + ½ × (0.60 − 0.20) = 0.50</p>
+          </figure>
+          <p>At 0.60 red, the estimates differ by 0.20. If a white glint caused the spike, that extra green might bring back detail. If a tiny red LED caused it, the same correction might invent a green signal. We need a reference to tell which happened.</p>
+          <details class="maths">
+            <summary>Check the Bayer calculation</summary>
+            <p>In this 5 × 5 patch only nine sites enter the estimate. The four adjacent green samples are 0.20, 0.30, 0.30 and 0.40. The red samples two steps north, south, east and west are each 0.20. All are linear values in the same relative units. See <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=1">equations 1–3 and section 3.2</a> for this particular filter and its gain of ½.</p>
+          </details>
+          <h3>Can you still count the bulbs?</h3>
+          <p>Start with a render where we know all three values at every pixel. Keep only one channel per site in a repeating RGGB pattern, then reconstruct the missing two. The right side uses the <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=3">full set of Malvar, He and Cutler filters</a>. Both sides go through Pictureformer after reconstruction.</p>
+          <figure class="study" data-study="leds" id="leds" data-ev="0" data-left="Bilinear" data-right="Malvar et al." data-option="Show the original render on the left" data-other="Original">
+            <figcaption><strong>The Junk Shop.</strong> Wipe through the glowing dots and the thin metal frame. Check each apparent edge against the original. This enlarged crop simulates sampling a render. A real RAW capture adds optics, sensor noise and different filter sensitivities. <a data-pair="base-pf" href="index.html?wipe=base-pf#shop">Compare Mix Off and Pictureformer on the original render</a></figcaption>
+          </figure>
+          <p>This is a spatial error we can investigate by changing the debayer. The <a href="#spectra">two spectra above</a> show a separate limit. Illuminate a uniform field with either spectrum and this ideal, noise-free camera would record the same mosaic. Every neighbourhood would agree. No interpolation can tell them apart.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="formation">
+        <h2>Follow one red pixel</h2>
+        <div class="copy">
+          <p>Start with linear RGB <strong>(4, 0, 0)</strong>. Use Direct, Base contrast, zero exposure adjustment, Record Mix 0.14 and Flight 0.35. These are relative inputs. The following numbers come from <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/model.py">our Study 01 equations</a>.</p>
+          <h3>How much should the channels mix?</h3>
+          <p>One extra stop doubles all three inputs. We use the root mean square of their positive parts to measure signal strength. Here that gives √(16/3) ≈ 2.309. It is a control for the look. It has no calibration in joules or in candelas per square metre.</p>
+          <p>The stronger the signal, the more each channel can contribute to the others. <strong>Record Mix</strong> sets the overall strength. <strong>Flight</strong> gives green more or less of the red contribution relative to blue. Our red becomes <strong>(3.674, 0.229, 0.141)</strong>. For a neutral input all three differences vanish, so the mix leaves grey alone.</p>
+          <details class="maths">
+            <summary>Calculate the mix for red 4</summary>
+            <p>Call the positive RMS value D. We chose the constant 4 to put the halfway point of h at D = 4. The fraction approaches one gradually, so no switch turns the mix on at a threshold.</p>
+            <div class="equation">
+              <p>h = D / (D + 4) ≈ 0.3660</p>
+              <p>a = 0.14 × (0.25 + 2.25h) / (1 + 1.6 × 0.14h) ≈ 0.1389</p>
+              <p>f = 0.68 × 0.35 = 0.238</p>
+            </div>
+            <p>For this input the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md#the-pointwise-operator">three simultaneous equations</a> simplify to</p>
+            <div class="equation">
+              <p>R′ = 4 − 4a(2 − f) / 3</p>
+              <p>G′ = 4a(1 + f) / 3</p>
+              <p>B′ = 4a(1 − f) / 3</p>
+            </div>
+            <p>With Flight at zero, G′ and B′ would be equal. With Flight at 0.35 the three outputs sum to about 4.044. Equal channels stay equal. The RGB sum can change.</p>
+          </details>
+          <h3>Why let green go negative?</h3>
+          <p>Change the experiment. Express an AWG4 red of (4, 0, 0) in linear Rec.2020. Green becomes −0.234. That sign describes a coordinate in the new basis. A perfect inverse matrix gets us back to red 4. Clamp negative green to zero on the way and the final Pictureformer green code jumps from <strong>0.4647 to 0.6065</strong> after the return to AWG4.</p>
+          <p>This <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md#camera-round-trip">round trip</a> separates two problems. A camera fit can miss a colour target even if the matrix is invertible. Clipping can destroy a distinction even if the matrix is exact.</p>
+          <figure class="study" data-study="eyepiece" id="eyepiece" data-sample="936 344" data-ev="2" data-left="Clipped" data-right="Signed" data-option="Mark negative input pixels in pink on the left" data-other="Negative mask">
+            <div class="spot" hidden aria-label="Eyepiece sample in sRGB"><span></span><span></span></div>
+            <figcaption><strong>The eyepiece.</strong> Look at the tiny red reflection in this enlarged F65 crop. At pixel (936, 344) in the full frame, blue is −0.127 before exposure. On the left we clamp every negative channel to zero before mixing. The right side keeps the signed values. The two swatches show the displayed 8-bit sRGB values at that pixel. The mask marks all pixels with a negative input. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#light">Compare Mix Off and Pictureformer on the signed frame</a></figcaption>
+          </figure>
+          <details class="maths">
+            <summary>How the toe handles a weak channel</summary>
+            <p>We mix signed values first. Next we recompute positive RMS on the mixture and multiply by 0.32 × Record Mix to get a threshold t. A channel x at or above t passes through. Below t we use <strong>t² / (2t − x)</strong>, with a guard against division by zero. At t = 0.10, inputs −0.10 and 0 give 0.0333 and 0.0500. A zero clamp would make the two identical.</p>
+            <p><a href="https://mastodon.art/@troy_s/117298692379745511">Sobotka raises a continuity question</a> about joining different treatments of a gradient. Our join is only partly smooth. Holding positive t fixed, both sides meet at t with slope 1. The second derivative changes from 2/t to zero. We should look for a visible change of curvature in a slow sweep. This calculation alone cannot predict one.</p>
+          </details>
+          <h3>What reaches the display?</h3>
+          <p>For red 4 the threshold is 0.0953. All three mixed values clear it. We shape each independently towards its own ceiling. The resulting gamma 2.4 codes are <strong>(0.961, 0.465, 0.359)</strong>. Because green now contributes light, the pixel reaches 31.3% of display white.</p>
+          <details class="maths">
+            <summary>Trace the curve and the grey anchor</summary>
+            <p>For each protected channel u and contrast setting c, we compute</p>
+            <div class="equation">
+              <p>k = [u / (u + 0.0011)] × (1 + 0.0011 / 0.18)</p>
+              <p>p = (u / 0.18)<sup>1.42 × c</sup> × k<sup>3.6</sup></p>
+              <p>Linear output = p / (p + 0.41<sup>−2.4</sup> − 1)</p>
+              <p>Code = linear output<sup>1 / 2.4</sup></p>
+            </div>
+            <p>At u = 0.18 both factors in p equal one, so all four contrasts give code 0.41. At large p the fraction tends to one. The k term reduces the lift of black between grid points in our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md#measurements">LogC3 LUT tests</a>, at some cost to shadow separation.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="chapter" id="measurements">
+        <h2>Two stops of red</h2>
+        <div class="copy">
+          <p>We tested three linear Rec.709 samples at 0 EV. Grey is (0.18, 0.18, 0.18). Red starts at (4, 0, 0) and rises two stops to (16, 0, 0). See the colour and percentage of white luminance for each view at its defaults.</p>
+          <table class="measurements" aria-label="Luminance as a percentage of display white" aria-describedby="method">
+            <thead><tr><th scope="col">View</th><th scope="col">Grey</th><th scope="col">Red 4</th><th scope="col">Red 16</th></tr></thead>
+            <tbody>
+              <tr data-view="pf"><th scope="row">Pictureformer</th><td data-code="0.41 0.41 0.41"><span>11.8%</span></td><td data-code="0.96056 0.46469 0.35943"><span>31.3%</span></td><td data-code="0.99371 0.87487 0.79111"><span>76.9%</span></td></tr>
+              <tr data-view="base"><th scope="row">Pictureformer (Mix Off)</th><td data-code="0.41 0.41 0.41"><span>11.8%</span></td><td data-code="0.96479 0 0"><span>19.5%</span></td><td data-code="0.99482 0 0"><span>21.0%</span></td></tr>
+              <tr data-view="aces"><th scope="row">ACES 2.0</th><td data-code="0.38312 0.38312 0.38312"><span>10.0%</span></td><td data-code="1 0.46875 0.38296"><span>33.6%</span></td><td data-code="1 0.74167 0.68765"><span>59.1%</span></td></tr>
+              <tr data-view="agx"><th scope="row">AgX Base</th><td data-code="0.48941 0.48941 0.48944"><span>18.0%</span></td><td data-code="0.99847 0.60342 0.55304"><span>44.2%</span></td><td data-code="1 0.81625 0.7895"><span>69.3%</span></td></tr>
+              <tr data-view="tcam"><th scope="row">T-CAM v3 port</th><td data-code="0.4169 0.4169 0.4169"><span>12.2%</span></td><td data-code="1 0.37486 0.37444"><span>28.7%</span></td><td data-code="1 0.66323 0.66316"><span>50.6%</span></td></tr>
+              <tr data-view="reveal"><th scope="row">REVEAL v1</th><td data-code="0.40004 0.40004 0.40004"><span>11.1%</span></td><td data-code="1 0.35891 0.26018"><span>27.7%</span></td><td data-code="1 0.61207 0.51866"><span>44.8%</span></td></tr>
+              <tr data-view="k1s1"><th scope="row">K1S1</th><td data-code="0.39847 0.39847 0.39847"><span>11.0%</span></td><td data-code="1 0.34206 0.22485"><span>26.9%</span></td><td data-code="1 0.64904 0.47299"><span>47.8%</span></td></tr>
+              <tr data-view="spektrafilm"><th scope="row">spektrafilm 500T / 2383</th><td data-code="0.477464 0.480307 0.480869"><span>17.2%</span></td><td data-code="0.840636 0.432792 0.223254"><span>23.8%</span></td><td data-code="0.934527 0.724301 0.553498"><span>52.8%</span></td></tr>
+            </tbody>
+          </table>
+          <p class="note" id="method">SDR, D65. We linearised each gamma 2.4 output and calculated Y with Rec.709 weights. We kept each view’s own grey placement. The patches use sRGB for your browser. See the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/tests/why.cjs">measurement code</a> and <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/comparisons.md">reference versions</a>.</p>
+          <p>AgX gives the brighter result at red 4. Two stops later, Pictureformer is brighter. One still would miss that reversal. Neither measurement tells you whether the paint looks convincing.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="renderers">
+        <h2>How highlights change colour</h2>
+        <div class="copy">
+          <h3>ACES 2.0</h3>
+          <p>The <a href="https://docs.acescentral.com/system-components/output-transforms/">ACES 2 rendering transform</a> describes a colour using lightness, colourfulness and hue. It maps lightness and adjusts colourfulness separately, aiming to retain hue as it adapts to a display. Our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/extract_aces.py">browser port</a> uses the 100-nit Rec.709 view. Pictureformer lets hue move as the three channels approach their limits. We are testing whether that movement helps convey a change in illumination on one SDR display.</p>
+          <figure class="study" data-study="backlight" id="backlight" data-ev="1" data-left="ACES 2.0" data-right="Pictureformer">
+            <figcaption><strong>Salvage.</strong> Move the split across the metal arm and the light behind it. Try −1 and +3 EV. Which edges can you still follow through the haze? Each view keeps its own middle grey. <a data-pair="aces-pf" href="index.html?wipe=aces-pf&amp;ev=1#machine">Full frame</a></figcaption>
+          </figure>
+          <h3>OpenDRT</h3>
+          <p><a href="https://github.com/jedypod/open-display-transform/blob/d6e81ea69be2bea68ad93fc08bf4b711d1460395/display-transforms/opendrt/OpenDRT.dctl#L962-L1174">Jed Smith’s OpenDRT 1.1.0</a> also uses an RGB magnitude. After converting to P3-D65 and preparing the channels, it divides them by their magnitude. It can shape tone and adjust the colour ratios for purity and hue before recombining them.</p>
+          <p>In Pictureformer the magnitude controls mixing. Each mixed channel then takes its own curve. Contrast and colour are closely coupled, so recheck saturated lights after changing contrast. We compared OpenDRT’s published code here. It has no button in the playground.</p>
+          <h3>T-CAM v3</h3>
+          <p><a href="https://www.filmlight.ltd.uk/workflow/truelight.php">FilmLight’s workflow</a> lets a colourist keep a scene-referred grade and choose a rendering for the viewing conditions. The <a href="https://github.com/RolandVyens/AIO-OCIO/tree/792d6a55432531c6946a9d6aea5afdeb7f8bf040/TCAMv3">OCIO port used here</a> takes the signal through E-Gamut 2 and T-Log into a display table. Pictureformer Direct makes the supplied channel basis part of the look.</p>
+          <p>For red 4, the port gives nearly equal green and blue codes, about 0.375 each. Pictureformer gives 0.465 green and 0.359 blue, producing a warmer tint. We have yet to check native Baselight.</p>
+          <p class="trial"><a href="index.html?wipe=pf-aces#machine">Compare ACES and Pictureformer in Salvage</a></p>
+          <h3 id="spektrafilm">What would the print see?</h3>
+          <p>Watch the warm lamp and the shine on the forehead in <a href="index.html?wipe=pf-spektrafilm#light">Lamplight</a>. At the same exposure, spektrafilm places our grey patch at 17.2% of display white and Pictureformer at 11.8%. Pictureformer is brighter on both red patches. At red 16 it reaches 76.9% of display white, compared with 52.8% for the print. Matching the greys alone tells you little about how a bright red reflection will look.</p>
+          <p><a href="https://github.com/andreavolpato/spektrafilm">Andrea Volpato’s spektrafilm</a> asks what light would get through a developed negative to expose a second stock. Its <a href="https://github.com/andreavolpato/spektrafilm/blob/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm/utils/spectral_upsampling.py#L336-L411">spectral model</a> estimates the exposure of each film layer from RGB and the stock’s sensitivity. When cyan dye builds up, it changes the spectrum reaching the print. The <a href="#spectral-example">two spectra above</a> show why the camera’s three numbers cannot identify the original light uniquely.</p>
+          <p>We used the project’s <a href="https://github.com/andreavolpato/spektrafilm/tree/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm_lut_creator">LUT Creator</a> with Kodak VISION3 500T negative and Kodak 2383 print. Its <a href="https://github.com/andreavolpato/spektrafilm/blob/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm/runtime/params_builder.py#L99-L144">LUT mode</a> gives the same answer for a pixel regardless of its neighbours. You can compare tone and colour here. Grain and halation require the full simulation.</p>
+          <p class="trial"><a href="index.html?wipe=aces-spektrafilm&amp;ev=2#light">Wipe ACES against the print at +2 EV</a></p>
+          <h3>AgX, REVEAL and K1S1</h3>
+          <p><a href="https://github.com/blender/blender/blob/v5.2.1/release/datafiles/colormanagement/config.ocio#L338-L348">Blender’s AgX Base</a> and Pictureformer share an interest in how saturated colours approach white. Blender uses a fixed E-Gamut conversion, a logarithmic encoding and a formation table. Our mix varies with the signal, and the colourist can adjust it directly.</p>
+          <p>The <a href="https://www.arri.com/en/learn/camera-systems/image-science/log-c">ARRI display LUTs</a> each expect a particular camera encoding. We feed LogC4 to REVEAL and LogC3 at EI800 to K1S1 Classic 709. These <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/references.py">pinned tables</a> compare the display step only. Neither one debayers a frame. Watch skin and bright reflections together when moving away from a familiar camera rendering.</p>
+          <p>These additional measurements use separately obtained tables. For a live comparison, supply the matching files when making a local build. The standard viewer offers ACES and spektrafilm.</p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <h2>What skin can lose</h2>
+        <div class="copy">
+          <p>Put the same RGB value on a lamp, a cheek and a wisp of smoke. The default transform gives you the same pixel three times. It has no way to tell which thing made that signal. A choice that helps the lamp can erase the colour of the cheek or make the smoke look solid.</p>
+          <figure class="study" data-study="portrait" id="portrait" data-ev="2" data-left="Mix Off" data-right="Pictureformer">
+            <figcaption><strong>Lamplight.</strong> Sweep from the bright forehead to the warm lampshade in this Sony F65 plate. Raise exposure a stop at a time. Watch when the light stops looking like a reflection on skin. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#light">Full frame</a></figcaption>
+          </figure>
+          <p>Open the full frame and back off Record Mix. If the face regains its shape and the light still reads clearly, the default was too strong for that shot.</p>
+          <p>The optional <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/playground.html">Local mix experiment</a> compares a pixel’s log signal strength with the average over a 49 × 49 neighbourhood, cropped at the image edges. Watch for bright rims along edges. It lives in the browser only. The DCTL, Nuke and Fusion nodes and four exported LUTs use the pointwise model.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="raw-test">
+        <h2>How we’d test a RAW path</h2>
+        <div class="copy">
+          <h3>The conjecture</h3>
+          <p>In a <a href="https://mastodon.art/@troy_s/117298558191090364">discussion of Spektrafilm</a>, Troy Sobotka wrote, <q>The formed picture will always be more cognitively spatially sound if colourimetry is skipped.</q> He was talking about feeding sensor records into that particular system. <strong>Our narrower question</strong> is whether using camera-native RGB in Pictureformer helps a viewer follow the curve of a saturated surface as a reflection moves across it.</p>
+          <p>The <a href="#spektrafilm">500T comparison</a> starts from a known RGB colour space, after any camera fit. In our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md#test-the-spektrafilm-conjecture">ARRIRAW developer</a>, choose <strong>Dye print</strong>, hold <strong>Native</strong> for a wipe and switch to <strong>Fit</strong>. That changes the input to the same synthetic dyes. <strong>Fit + inverse</strong> checks whether the matrix round trip restores the original result. To test Troy’s specific prediction we would need a way to map the sensor records to film exposures and run both branches through the same spektrafilm development and print stages.</p>
+          <h3>The proposed pipeline</h3>
+          <p>Start with a documented, accessible RAW mosaic. For a first bench test, <a href="https://www.libraw.org/">LibRaw</a> can supply the pixel values and filter layout from a supported still camera. That would let us test the method without assuming access to ARRI’s intermediate data.</p>
+          <p>Linearise the codes as required by the format. Apply the camera’s <a href="https://docs.darktable.org/usermanual/5.6/en/module-reference/processing-modules/raw-black-white-point/">black levels and white limits</a> in the correct units, flag saturated sites and keep signed residuals. Record gain, exposure, filter layout and the white-balance multipliers. Keep an untouched copy of the mosaic.</p>
+          <p>Reconstruct floating-point native RGB, retain the clipping mask, balance a neutral and normalise the grey reference to 0.18. Feed those prepared channels to <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/model.py">Sensor Linear</a> with Direct. Keep a second, characterised path for colour matching and interchange. The nodes accept prepared RGB. Our separate <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md">ALEXA 35 developer</a> can now take a packed 13-bit ARRIRAW frame through reconstruction and formation. Its <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md#how-close-is-the-fit">Resolve comparison</a> measures agreement with a decode. The viewing test below remains open.</p>
+          <h3>Change one thing at a time</h3>
+          <ol class="protocol">
+            <li><strong>Test the fit.</strong> From one reconstruction make three branches. Form the native RGB directly, form after a measured camera matrix, then try the matrix followed by its inverse before formation. Use a known invertible matrix with no clamps. The first and third should agree within floating-point error. Investigate any mismatch before judging the pictures.</li>
+            <li><strong>Test the debayer.</strong> Repeat those branches with a second reconstruction of the very same mosaic. Lock gains, crop, exposure, neutral and display. Disable automatic looks, sharpening and highlight repair. If a decoder cannot expose equivalent stages, keep its finished output as a separate reference.</li>
+            <li><strong>Test the picture.</strong> Shoot moving reflections, skin behind a veil and fine coloured edges under tungsten and a narrow-band LED. Randomise the labels. Ask viewers to track the reflection and mark where the veil separates from the face. Also check false colour and frame-to-frame flicker. Keep the colour check separate from this viewing test.</li>
+            <li><strong>Check the camera fit.</strong> Reserve swatches that were excluded from fitting. Under each lamp, measure their spectra and that of a diffuse white reference. Compute <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE 1931 2° XYZ</a> with that white at Y = 1. Compare the fitted values in the same XYZ scale before the creative curve. Report the root mean square error for X, Y and Z separately. Native RGB alone has no XYZ reference.</li>
+          </ol>
+          <p><strong>What would change our minds?</strong> If the fitted branch preserves the shape as well or better across shots, the proposed advantage of skipping the fit has failed that test. If the improvement follows the debayer in both branches, credit the reconstruction. Neither result would show that we recovered the original spectrum.</p>
+          <p class="trial"><a href="#experiment">Return to the red enamel</a> or <a href="index.html?wipe=base-pf&amp;ev=2#light">try Lamplight at +2 EV</a>. Both are ways to judge the look. The paired RAW trial remains open.</p>
+        </div>
+      </section>
+      <section class="chapter" id="sources">
+        <h2>Image sources</h2>
+        <div class="copy">
+          <p>The five wipes use scene-linear crops of the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/plates.md#credits-permissions-and-changes">playground EXRs</a>. We render the pixels again at each exposure. The two enlarged details show individual pixels. The Pictureformer views use Base contrast, Direct and no Local mix.</p>
+          <p class="trial">Lamplight, the eyepiece and Salvage are from <a href="https://mango.blender.org/">Tears of Steel</a>, © Blender Foundation 2012, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The Junk Shop by Alex Treviño, concept by Anaïs Maamar, is a <a href="https://download.blender.org/archive/gallery/blender-splash-screens/blender-2-81/">CC BY Blender scene</a>. <a href="https://polyhaven.com/a/shanghai_bund">Shanghai Bund</a> by Greg Zaal is from Poly Haven, <a href="https://polyhaven.com/license">CC0</a>.</p>
+        </div>
+      </section>
+    </article>
+  </main>
+  <footer class="footer">
+    <a href="index.html">Return to the playground</a>
+    <a href="#sources">Image credits</a>
+    <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md">Study 01 equations</a>
+    <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/comparisons.md">Reference versions and tests</a>
+  </footer>
+</div>
+<script>
+'use strict';
+/*MODEL*/
+/*SPHERE*/
+
+{
+  const example = document.getElementById('spectral-example');
+  const blend = example.querySelector('#spectrum-blend');
+  const fraction = example.querySelector('#spectrum-fraction');
+  const rgbReading = example.querySelector('#spectrum-rgb');
+  const yReading = example.querySelector('#spectrum-y');
+  const powerReadings = example.querySelectorAll('[data-line-power]');
+  const lines = [
+    {a:1, b:0, camera:[0, 0, 1], yBar:.038},
+    {a:0, b:2, camera:[0, .5, .5], yBar:.323},
+    {a:2, b:0, camera:[.5, .5, 0], yBar:.9949501},
+    {a:0, b:1, camera:[1, 0, 0], yBar:.107},
+  ];
+  function drawSpectrum() {
+    const t = blend.valueAsNumber / 100;
+    const rgb = [0, 0, 0];
+    let relativeY = 0;
+    lines.forEach(({a, b, camera, yBar}, i) => {
+      const power = (1 - t) * a + t * b;
+      camera.forEach((weight, channel) => { rgb[channel] += power * weight; });
+      relativeY += power * yBar;
+      const reading = powerReadings[i];
+      reading.parentElement.style.setProperty('--line-power', power);
+      reading.textContent = power.toFixed(2);
+    });
+    fraction.value = `${blend.value}% B`;
+    blend.setAttribute('aria-valuetext', fraction.value);
+    rgbReading.textContent = `(${rgb.map(value => Number(value.toFixed(3))).join(', ')})`;
+    yReading.textContent = relativeY.toFixed(3);
+  }
+  blend.addEventListener('input', drawSpectrum);
+  drawSpectrum();
+  example.querySelector('.spectrum-control').hidden = false;
+}
+
+// The measured gamma 2.4 triplets are saved with the article. Its swatches
+// work offline without downloading other renderers or vendor tables.
+for (const cell of document.querySelectorAll('[data-code]')) {
+  const values = cell.dataset.code.split(' ').map(Number).map(displayByte);
+  const swatch = document.createElement('canvas');
+  swatch.width = swatch.height = 1;
+  swatch.setAttribute('aria-hidden', 'true');
+  const ctx = swatch.getContext('2d');
+  ctx.fillStyle = 'rgb(' + values.join(' ') + ')';
+  ctx.fillRect(0, 0, 1, 1);
+  cell.prepend(swatch);
+}
+
+// The green-at-red case from Malvar, He & Cutler, equations 1–3.
+{
+  const centre = document.getElementById('centre');
+  function estimateGreen() {
+    const red = centre.valueAsNumber;
+    const green = .30 + .5 * (red - .20);
+    const value = red.toFixed(2);
+    document.getElementById('red-site').textContent = value;
+    document.getElementById('centre-value').value = value;
+    document.getElementById('estimate').textContent = green.toFixed(2);
+    document.getElementById('green-math').textContent =
+      '0.30 + ½ × (' + value + ' − 0.20) = ' + green.toFixed(2);
+  }
+  centre.addEventListener('input', estimateGreen);
+  estimateGreen();
+  centre.parentElement.hidden = false;
+}
+
+// Use the exact same crop and source records on both sides.
+const gain = document.getElementById('gain');
+const reading = document.getElementById('reading');
+const panels = Array.from(document.querySelectorAll('#pair canvas'), canvas => {
+  const ctx = canvas.getContext('2d', {alpha:false, colorSpace:'srgb'});
+  return {ctx, image:ctx.createImageData(canvas.width, canvas.height)};
+});
+const {width, height} = panels[0].image;
+const records = new Float32Array(width * height * 3);
+for (let y = 0; y < height; y++) {
+  for (let x = 0; x < width; x++) {
+    const sx = x + 151, sy = y + 25;
+    records.set(sphere(sx, sy, palette.red, grain(sx, sy)), (y * width + x) * 3);
+  }
+}
+function draw() {
+  const ev = gain.valueAsNumber;
+  document.getElementById('open-wipe').href = 'index.html?wipe=base-pf&ev=' + ev;
+  reading.value = (ev > 0 ? '+' : '') + ev.toFixed(3).replace(/\.?0+$/, '') + ' EV';
+  panels.forEach(({ctx, image}, side) => {
+    for (let i = 0, j = 0; i < records.length; i += 3) {
+      const rgb = pf(records[i], records[i+1], records[i+2], ev, 1, side ? .14 : 0, side ? .35 : 0, 3, 0, 0);
+      image.data[j++] = displayByte(rgb[0]);
+      image.data[j++] = displayByte(rgb[1]);
+      image.data[j++] = displayByte(rgb[2]);
+      image.data[j++] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+  });
+}
+let frame;
+gain.addEventListener('input', () => {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(draw);
+});
+draw();
+document.getElementById('experiment').hidden = false;
+</script>
+</body>
+</html>

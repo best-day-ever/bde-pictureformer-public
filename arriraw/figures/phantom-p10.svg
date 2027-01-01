@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="478" viewBox="0 0 1200 478" role="img" aria-labelledby="title desc">
+  <title id="title">Phantom CINE P10 expansion</title>
+  <desc id="desc">Code 64 maps to 64, code 512 to 998, and code 1014 to 4064. These counts precede black subtraction.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; font-size: 24px; fill: #f7f5f0 }
+    .note { fill: #c3c4c0; font-size: 21px }
+    .tag { fill: #ffab5d; font-size: 18px; font-weight: 600; letter-spacing: 2px }
+    .head { font-size: 32px; font-weight: 600 }
+    .number { font-family: Menlo, Consolas, monospace; font-size: 31px; font-weight: 600 }
+    .grid { fill: none; stroke: #414342; stroke-width: 1 }
+  </style>
+  <rect width="1200" height="478" fill="#151716"/>
+  <text class="tag" x="48" y="46">PHANTOM CINE   /   P10   /   10 TO 12 BITS</text>
+  <text class="head" x="48" y="97">Linear Bayer counts before black subtraction</text>
+  <path class="grid" d="M140 373h970"/>
+  <text class="note" text-anchor="end" x="119" y="380">0</text>
+  <path class="grid" d="M140 315h970"/>
+  <text class="note" text-anchor="end" x="119" y="322">1,024</text>
+  <path class="grid" d="M140 256h970"/>
+  <text class="note" text-anchor="end" x="119" y="263">2,048</text>
+  <path class="grid" d="M140 198h970"/>
+  <text class="note" text-anchor="end" x="119" y="205">3,072</text>
+  <path class="grid" d="M140 140h970"/>
+  <text class="note" text-anchor="end" x="119" y="147">4,095</text>
+  <text class="note" text-anchor="middle" x="140" y="411">0</text>
+  <text class="note" text-anchor="middle" x="383" y="411">256</text>
+  <text class="note" text-anchor="middle" x="625" y="411">512</text>
+  <text class="note" text-anchor="middle" x="868" y="411">768</text>
+  <text class="note" text-anchor="middle" x="1110" y="411">1023</text>
+  <text class="note" text-anchor="middle" x="625" y="453">Stored P10 code</text>
+  <polyline fill="none" stroke="#ffab5d" stroke-width="4" points="140,373 148,372 155,372 163,371 170,371 178,371 186,370 193,370 201,369 208,369 216,369 223,368 231,368 239,367 246,367 254,366 261,366 269,365 277,365 284,365 292,364 299,364 307,363 314,363 322,362 330,361 337,361 345,360 352,359 360,359 368,358 375,357 383,356 390,356 398,355 405,354 413,353 421,352 428,351 436,350 443,349 451,348 459,347 466,346 474,345 481,344 489,343 497,341 504,340 512,339 519,338 527,336 534,335 542,334 550,332 557,331 565,329 572,328 580,326 588,325 595,323 603,321 610,320 618,318 625,316 633,315 641,313 648,311 656,309 663,307 671,305 679,303 686,301 694,299 701,297 709,295 717,293 724,291 732,289 739,287 747,284 754,282 762,280 770,277 777,275 785,273 792,270 800,268 808,265 815,263 823,260 830,257 838,255 845,252 853,250 861,247 868,244 876,241 883,238 891,235 899,233 906,230 914,227 921,224 929,221 936,217 944,214 952,211 959,208 967,205 974,202 982,198 990,195 997,192 1005,188 1012,185 1020,181 1028,178 1035,174 1043,171 1050,167 1058,163 1065,160 1073,156 1081,152 1088,148 1096,145 1101,142 1102,140 1103,140 1110,140"/>
+  <circle cx="383" cy="356" r="6" fill="#ffab5d"/>
+  <path d="M383 344v-35h-15" fill="none" stroke="#b3bab7" stroke-width="1.5"/>
+  <text x="357" y="317" text-anchor="end">256 → 290</text>
+  <circle cx="625" cy="316" r="6" fill="#ffab5d"/>
+  <path d="M625 304v-35h-15" fill="none" stroke="#b3bab7" stroke-width="1.5"/>
+  <text x="599" y="277" text-anchor="end">512 → 998</text>
+  <circle cx="868" cy="244" r="6" fill="#ffab5d"/>
+  <path d="M868 232v-35h-15" fill="none" stroke="#b3bab7" stroke-width="1.5"/>
+  <text x="842" y="205" text-anchor="end">768 → 2,267</text>
+  <circle cx="1050" cy="167" r="6" fill="#ffab5d"/>
+  <path d="M1050 155v-35h-15" fill="none" stroke="#b3bab7" stroke-width="1.5"/>
+  <text x="1024" y="128" text-anchor="end">960 → 3,620</text>
+</svg>

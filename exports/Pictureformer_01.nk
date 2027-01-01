@@ -1,0 +1,108 @@
+set cut_paste_input [stack 0]
+version 15.0 v1
+push $cut_paste_input
+Group {
+ inputs 1
+ name BDEPictureformer
+ tile_color 0x375955ff
+ addUserKnob {20 Pictureformer l "Pictureformer 01"}
+ addUserKnob {4 pf_source l "Input Space" M {"Sensor Linear" "Linear Rec2020" "Linear Rec709" "Linear AWG3" "Linear AWG4" "LogC3 EI800" "LogC4"}}
+ addUserKnob {4 pf_basis l "Formation Basis" M {"Direct" "Rec709" "AWG3" "AWG4" "Rec2020"}}
+ addUserKnob {7 pf_ev l "Exposure EV" R -6 6}
+ addUserKnob {7 pf_slope l "Contrast" R 0.7 1.5}
+ pf_slope 1
+ addUserKnob {7 pf_cross l "Record Mix" R 0 0.5}
+ pf_cross 0.14
+ addUserKnob {7 pf_bend l "Flight" R -1 1}
+ pf_bend 0.35
+ addUserKnob {4 pf_view l "View" M {"Picture" "Negative Records" "Toe Mask"}}
+ addUserKnob {26 pf_info l "" T "Output   Rec.709 / D65 / gamma 2.4"}
+}
+ Input {
+  inputs 0
+  name Source
+  xpos 0
+  ypos 0
+ }
+ Expression {
+  name PFDecode
+  xpos 0
+  ypos 72
+  expr0 "((parent.pf_source==5)?((r<=0.149658137916)?((r-0.092809356996)/5.367654795273):((pow(10,min(8,((r-0.385536998692)/0.247189638319)))-0.052272275025)/5.555555555556)):((parent.pf_source==6)?((r<=0)?((r-0.158956336522)/8.803033210332):((pow(2,min(34,((r+0.295908392683)/0.064795419634)))-64)/2231.82630906769)):r))"
+  expr1 "((parent.pf_source==5)?((g<=0.149658137916)?((g-0.092809356996)/5.367654795273):((pow(10,min(8,((g-0.385536998692)/0.247189638319)))-0.052272275025)/5.555555555556)):((parent.pf_source==6)?((g<=0)?((g-0.158956336522)/8.803033210332):((pow(2,min(34,((g+0.295908392683)/0.064795419634)))-64)/2231.82630906769)):g))"
+  expr2 "((parent.pf_source==5)?((b<=0.149658137916)?((b-0.092809356996)/5.367654795273):((pow(10,min(8,((b-0.385536998692)/0.247189638319)))-0.052272275025)/5.555555555556)):((parent.pf_source==6)?((b<=0)?((b-0.158956336522)/8.803033210332):((pow(2,min(34,((b+0.295908392683)/0.064795419634)))-64)/2231.82630906769)):b))"
+  channel3 none
+ }
+ Expression {
+  name PFCamera
+  xpos 0
+  ypos 144
+  temp_name0 pforigin
+  temp_expr0 "((parent.pf_source==5)?2:((parent.pf_source==6)?3:((parent.pf_source==1)?4:max(0,(parent.pf_source-1)))))"
+  expr0 "((parent.pf_basis==4)?((pforigin==3)?((g+(1.1194690598*(r-g)))+((-0.0642734269)*(b-g))):((pforigin==2)?((g+(0.9906881186*(r-g)))+((-0.0832277747)*(b-g))):((pforigin==1)?((g+(0.6274038959*(r-g)))+(0.0433130657*(b-g))):r))):((parent.pf_basis==3)?((pforigin==4)?((g+(0.895474966*(r-g)))+(0.0609104751*(b-g))):((pforigin==2)?((g+(0.8892557469*(r-g)))+((-0.0181538992)*(b-g))):((pforigin==1)?((g+(0.5658365405*(r-g)))+(0.0938324608*(b-g))):r))):((parent.pf_basis==2)?((pforigin==4)?((g+(1.0127979533*(r-g)))+(0.0612466218*(b-g))):((pforigin==3)?((g+(1.1382212051*(r-g)))+(0.0067185907*(b-g))):((pforigin==1)?((g+(0.6313210225*(r-g)))+(0.0978782502*(b-g))):r))):((parent.pf_basis==1)?((pforigin==4)?((g+(1.6604910021*(r-g)))+((-0.0728498633)*(b-g))):((pforigin==3)?((g+(1.8931234427*(r-g)))+((-0.112241939)*(b-g))):((pforigin==2)?((g+(1.6175234363*(r-g)))+((-0.0802368141)*(b-g))):r))):r))))"
+  expr1 "((parent.pf_basis==4)?((pforigin==3)?((g+((-0.058484457)*(r-g)))+((-0.1182504765)*(b-g))):((pforigin==2)?((g+(0.0466322344*(r-g)))+((-0.2341590862)*(b-g))):((pforigin==1)?((g+(0.0690972894*(r-g)))+(0.0113623156*(b-g))):g))):((parent.pf_basis==3)?((pforigin==4)?((g+(0.044505662*(r-g)))+(0.10092727*(b-g))):((pforigin==2)?((g+(0.0840832627*(r-g)))+((-0.0934752193)*(b-g))):((pforigin==1)?((g+(0.0886256369*(r-g)))+(0.1020275213*(b-g))):g))):((parent.pf_basis==2)?((pforigin==4)?((g+((-0.0407221889)*(r-g)))+(0.181040405*(b-g))):((pforigin==3)?((g+((-0.0955851028)*(r-g)))+(0.0873565815*(b-g))):((pforigin==1)?((g+(0.0368199337*(r-g)))+(0.1701431002*(b-g))):g))):((parent.pf_basis==1)?((pforigin==4)?((g+((-0.1245504745)*(r-g)))+((-0.0083494226)*(b-g))):((pforigin==3)?((g+((-0.2057003583)*(r-g)))+((-0.1345571311)*(b-g))):((pforigin==2)?((g+((-0.0705727409)*(r-g)))+((-0.2640403214)*(b-g))):g))):g))))"
+  expr2 "((parent.pf_basis==4)?((pforigin==3)?((g+(0.0015474452*(r-g)))+(1.0295878836*(b-g))):((pforigin==2)?((g+(0.0014035887*(r-g)))+(1.0931984151*(b-g))):((pforigin==1)?((g+(0.0163914389*(r-g)))+(0.8955952532*(b-g))):b))):((parent.pf_basis==3)?((pforigin==4)?((g+(0.0*(r-g)))+(0.9742229528*(b-g))):((pforigin==2)?((g+(0.0025694496*(r-g)))+(1.0589830582*(b-g))):((pforigin==1)?((g+(0.0177500401*(r-g)))+(0.8728023391*(b-g))):b))):((parent.pf_basis==2)?((pforigin==4)?((g+((-0.0048243323)*(r-g)))+(0.9303350663*(b-g))):((pforigin==3)?((g+((-0.0083175125)*(r-g)))+(0.9493633971*(b-g))):((pforigin==1)?((g+(0.0173697319*(r-g)))+(0.8338410832*(b-g))):b))):((parent.pf_basis==1)?((pforigin==4)?((g+((-0.0181507634)*(r-g)))+(1.1187296614*(b-g))):((pforigin==3)?((g+((-0.0127057429)*(r-g)))+(1.1648906187*(b-g))):((pforigin==2)?((g+((-0.021101728)*(r-g)))+(1.2480556033*(b-g))):b))):b))))"
+  channel3 none
+ }
+ Expression {
+  name PFExpose
+  xpos 0
+  ypos 216
+  temp_name0 pfgain
+  temp_expr0 "pow(2.0,parent.pf_ev)"
+  expr0 "(r*pfgain)"
+  expr1 "(g*pfgain)"
+  expr2 "(b*pfgain)"
+  channel3 none
+ }
+ Expression {
+  name PFIntegrate
+  xpos 0
+  ypos 288
+  temp_name0 pfdrive
+  temp_expr0 "sqrt((((pow(max(0,r),2)+pow(max(0,g),2))+pow(max(0,b),2))/3))"
+  temp_name1 pfhot
+  temp_expr1 "(pfdrive/(pfdrive+4))"
+  temp_name2 pfamount
+  temp_expr2 "((parent.pf_cross*(0.25+(2.25*pfhot)))/(1+((1.6*parent.pf_cross)*pfhot)))"
+  temp_name3 pfflight
+  temp_expr3 "(0.68*parent.pf_bend)"
+  expr0 "((parent.pf_view==1)?((r<(-1e-06))?1:0):(r+((pfamount*((g-r)+((b-r)*(1-pfflight))))/3)))"
+  expr1 "((parent.pf_view==1)?((g<(-1e-06))?1:0):(g+(((pfamount*((r-g)+(b-g)))*(1+pfflight))/3)))"
+  expr2 "((parent.pf_view==1)?((b<(-1e-06))?1:0):(b+((pfamount*((g-b)+((r-b)*(1-pfflight))))/3)))"
+  channel3 none
+ }
+ Expression {
+  name PFFoot
+  xpos 0
+  ypos 360
+  temp_name0 pfdrive
+  temp_expr0 "sqrt((((pow(max(0,r),2)+pow(max(0,g),2))+pow(max(0,b),2))/3))"
+  temp_name1 pftoe
+  temp_expr1 "((pfdrive*parent.pf_cross)*0.32)"
+  expr0 "((parent.pf_view==1)?r:((parent.pf_view==2)?((r<pftoe)?1:0):((r>=pftoe)?r:((pftoe*pftoe)/max(1e-20,((2*pftoe)-r))))))"
+  expr1 "((parent.pf_view==1)?g:((parent.pf_view==2)?((g<pftoe)?1:0):((g>=pftoe)?g:((pftoe*pftoe)/max(1e-20,((2*pftoe)-g))))))"
+  expr2 "((parent.pf_view==1)?b:((parent.pf_view==2)?((b<pftoe)?1:0):((b>=pftoe)?b:((pftoe*pftoe)/max(1e-20,((2*pftoe)-b))))))"
+  channel3 none
+ }
+ Expression {
+  name PFFinish
+  xpos 0
+  ypos 432
+  temp_name0 pfpr
+  temp_expr0 "(pow((max(r,0)/0.18),(1.42*parent.pf_slope))*pow(((r/(r+0.0011))*(1+(0.0011/0.18))),3.6))"
+  temp_name1 pfpg
+  temp_expr1 "(pow((max(g,0)/0.18),(1.42*parent.pf_slope))*pow(((g/(g+0.0011))*(1+(0.0011/0.18))),3.6))"
+  temp_name2 pfpb
+  temp_expr2 "(pow((max(b,0)/0.18),(1.42*parent.pf_slope))*pow(((b/(b+0.0011))*(1+(0.0011/0.18))),3.6))"
+  expr0 "((parent.pf_view==0)?pow((pfpr/(pfpr+7.498039469804)),(1/2.4)):r)"
+  expr1 "((parent.pf_view==0)?pow((pfpg/(pfpg+7.498039469804)),(1/2.4)):g)"
+  expr2 "((parent.pf_view==0)?pow((pfpb/(pfpb+7.498039469804)),(1/2.4)):b)"
+  channel3 none
+ }
+ Output {
+  name Display
+  xpos 0
+  ypos 504
+ }
+end_group

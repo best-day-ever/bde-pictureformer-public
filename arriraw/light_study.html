@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+  <title>Neon studies · Pictureformer</title>
+  <style>
+/*DARKROOM*/
+:root {
+  --gutter: clamp(16px, 3vw, 40px);
+  --control: 44px;
+  --plate-height: 65svh;
+}
+.shell { max-width: var(--container); margin: auto; padding-inline: var(--gutter); }
+.masthead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-xl);
+  padding-block: var(--space-lg);
+  border-bottom: 1px solid var(--color-rule);
+}
+.brand { display: grid; align-content: end; gap: var(--space-2xs); }
+.brand p, .field-label, .source {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+h1 { font-size: clamp(3rem, 5vw, 4.5rem); line-height: .87; text-transform: uppercase; }
+.scene-field { width: min(100%, 22rem); }
+.study {
+  display: grid;
+  grid-template: "viewer trial" auto "viewer judgment" 1fr / minmax(0, 1fr) minmax(17rem, 20rem);
+  gap: var(--space-lg);
+  align-items: start;
+  padding-block: var(--space-lg) var(--space-xl);
+}
+.viewer { grid-area: viewer; min-width: 0; margin: 0; }
+.trial { grid-area: trial; display: grid; gap: var(--space-sm); }
+.judgment { grid-area: judgment; display: grid; gap: var(--space-md); }
+.field { display: grid; gap: var(--space-2xs); min-width: 0; }
+button, select { color: inherit; min-height: var(--control); border: 1px solid var(--color-rule); border-radius: 0; }
+button { padding: var(--space-2xs) var(--space-sm); background: var(--color-paper-2); cursor: pointer; }
+select { width: 100%; padding: 0 var(--space-xs); background: var(--color-paper-2); cursor: pointer; }
+button:hover, select:hover { border-color: var(--color-muted); }
+button[aria-pressed="true"], .votes button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 9%, var(--color-paper-2));
+}
+button[aria-pressed="true"] { z-index: 1; }
+button:focus-visible { z-index: 2; }
+#question, .judgment h2 {
+  font: 600 var(--text-lg)/1.25 var(--font-body);
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+#question { font-size: var(--text-xl); }
+#note, #explanation { color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.45; }
+.question { display: grid; gap: var(--space-xs); }
+.mat { display: grid; place-items: center; background: #080808; }
+.plate {
+  --aspect: 1.5;
+  --wipe: 50%;
+  position: relative;
+  contain: paint;
+  width: min(100%, calc(var(--plate-height) * var(--aspect)));
+  aspect-ratio: var(--aspect);
+  background: #080808;
+}
+.image-layer { position: absolute; inset: 0; }
+.image-layer[data-placement="left"] { z-index: 1; clip-path: inset(0 calc(100% - var(--wipe)) 0 0); }
+.image-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: var(--focus-x, 50%) var(--focus-y, 50%);
+}
+.plate[data-detail="true"] :is(.image-layer img, .probes) { transform: scale(2.5); }
+.probes {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: var(--focus-x, 50%) var(--focus-y, 50%);
+}
+.probe {
+  position: absolute;
+  outline: 1px solid #fff;
+  box-shadow: inset 0 0 0 1px #000b, 0 0 0 2px #000b;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  text-align: center;
+  white-space: nowrap;
+  text-indent: -0.02em;
+}
+.probe span { position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); }
+.plate[data-detail="true"] .probe {
+  outline-width: .4px;
+  box-shadow: inset 0 0 0 .4px #000b, 0 0 0 .8px #000b;
+  font-size: .42rem;
+}
+.label {
+  position: absolute;
+  top: var(--space-sm);
+  z-index: 3;
+  min-width: 1.875rem;
+  padding: 0 var(--space-xs);
+  border: 1px solid #ffffff38;
+  background: #121212db;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  pointer-events: none;
+}
+#left-label { left: var(--space-sm); }
+#right-label { right: var(--space-sm); }
+#wipe-control {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+#wipe-control:focus-visible { outline-offset: -3px; }
+.divider {
+  position: absolute;
+  inset-block: 0;
+  left: var(--wipe);
+  border-left: 1px solid #f5f2ee;
+  box-shadow: 0 0 0 1px #0006;
+  pointer-events: none;
+}
+.handle {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #f5f2ee;
+  border-radius: 50%;
+  background: #161616;
+}
+.handle::before, .handle::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid #f5f2ee;
+  border-width: 1px 0 0 1px;
+  transform: rotate(-45deg);
+}
+.handle::after { transform: rotate(135deg); }
+.toolbar, .view-controls, .exposure, .segment {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+.view-controls { flex-wrap: wrap; }
+.exposure, #exposures { flex-wrap: wrap; }
+.segment { gap: 0; }
+.segment button + button { margin-left: -1px; }
+.segment button { min-width: var(--control); }
+kbd {
+  margin-left: .3em;
+  color: var(--color-muted);
+  font-size: .75em;
+  font-family: var(--font-body);
+}
+.judgment { border-top: 1px solid var(--color-rule); padding-top: var(--space-md); }
+.votes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xs); }
+.trial-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
+.quiet { min-height: var(--control); padding-inline: 0; border: 0; background: transparent; color: var(--color-ink-2); }
+.quiet:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: .22em; }
+#reveal { display: grid; gap: var(--space-sm); }
+.identities { display: grid; gap: var(--space-xs); margin: 0; }
+.identities div { display: grid; grid-template-columns: 1.875rem 1fr; gap: var(--space-xs); align-items: baseline; }
+.identities dt { color: var(--color-accent); font-weight: 600; }
+.identities dd { margin: 0; overflow-wrap: anywhere; }
+#result, #vote, #sources { font-size: var(--text-sm); }
+#vote { color: var(--color-muted); }
+#sources { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+#sources a { color: var(--color-accent); }
+#method { border-top: 1px solid var(--color-rule); padding: 12px 0 24px; color: var(--color-ink-2); font-size: var(--text-sm); }
+#method summary { cursor: pointer; color: var(--color-accent); }
+#method p { padding-top: 10px; max-width: 90ch; }
+#unavailable { padding-block: var(--space-lg); }
+@media (max-width: 780px) {
+  .masthead { align-items: start; padding-block: var(--space-md); }
+  .study { grid-template: "trial" "viewer" "judgment" / minmax(0, 1fr); gap: var(--space-md); }
+  .trial { grid-template-columns: minmax(0, 1fr); }
+  :root { --plate-height: 68svh; }
+}
+@media (max-width: 480px) {
+  .masthead { flex-direction: column; }
+  .scene-field { width: 100%; }
+  .toolbar { padding: var(--space-xs); }
+  .view-controls { column-gap: var(--space-2xs); }
+  kbd { display: none; }
+}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <p>Pictureformer</p>
+        <h1>Neon studies</h1>
+      </div>
+      <div class="field scene-field">
+        <label class="field-label" for="scene">Scene</label>
+        <select id="scene"></select>
+      </div>
+    </header>
+
+    <main class="study" id="workspace" hidden>
+      <section class="trial" aria-labelledby="question">
+        <div class="question">
+          <p class="source" id="source"></p>
+          <h2 id="question"></h2>
+          <p id="note"></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="pair">Comparison</label>
+          <select id="pair"></select>
+        </div>
+      </section>
+
+      <figure class="viewer" aria-label="Image comparison">
+        <div class="mat">
+          <div class="plate" id="plate">
+            <div class="image-layer" id="layer-a"><img id="image-a" alt=""></div>
+            <div class="image-layer" id="layer-b"><img id="image-b" alt=""></div>
+            <div class="probes" id="probes" aria-hidden="true" hidden></div>
+            <span class="label" id="left-label" aria-hidden="true"></span>
+            <span class="label" id="right-label" aria-hidden="true"></span>
+            <div id="wipe-control" role="slider" tabindex="0" aria-label="Wipe position"
+                 aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100">
+              <div class="divider" aria-hidden="true"><div class="handle"></div></div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="toolbar">
+          <div class="view-controls">
+            <div class="segment" role="group" aria-label="View">
+              <button type="button" data-view="a" aria-keyshortcuts="A">A</button>
+              <button type="button" data-view="wipe" aria-keyshortcuts="W">Wipe <kbd aria-hidden="true">W</kbd></button>
+              <button type="button" data-view="b" aria-keyshortcuts="B">B</button>
+            </div>
+            <button type="button" id="swap" aria-keyshortcuts="X" aria-label="Swap wipe sides">Swap <kbd aria-hidden="true">X</kbd></button>
+            <button type="button" id="detail" aria-keyshortcuts="D">Detail <kbd aria-hidden="true">D</kbd></button>
+            <button type="button" id="toggle-probes" aria-pressed="false" hidden>Probes</button>
+          </div>
+          <div class="exposure" role="group" aria-labelledby="exposure-label">
+            <span class="field-label" id="exposure-label">Exposure</span>
+            <div class="segment" id="exposures"></div>
+          </div>
+        </figcaption>
+      </figure>
+
+      <section class="judgment" aria-label="Trial controls and results">
+        <div id="choices">
+          <div class="question">
+            <h2>Your vote</h2>
+            <div class="votes" role="group" aria-label="Your vote">
+              <button type="button" data-vote="A">A</button>
+              <button type="button" data-vote="Tie">Tie</button>
+              <button type="button" data-vote="B">B</button>
+            </div>
+          </div>
+        </div>
+        <div id="reveal" hidden>
+          <h2 id="reveal-title" tabindex="-1">Results</h2>
+          <p id="vote"></p>
+          <dl class="identities">
+            <div><dt>A</dt><dd id="identity-a"></dd></div>
+            <div><dt>B</dt><dd id="identity-b"></dd></div>
+          </dl>
+          <p id="result" aria-live="polite"></p>
+          <p id="explanation"></p>
+          <div id="sources"></div>
+        </div>
+        <div class="trial-actions">
+          <button type="button" class="quiet" id="skip">Reveal without voting</button>
+          <button type="button" class="quiet" id="reset">New trial</button>
+        </div>
+      </section>
+    </main>
+    <details id="method">
+      <summary>How to read the studies</summary>
+      <p>Each trial assigns A and B at random. Drag the wipe or press A, B, W, X to view either side, wipe or swap. D enlarges a fixed detail. Exposure changes keep the assignment. Your vote stays in this tab.</p>
+      <p>Scenes 1–4 use still-camera RAW files. We average photosites by channel, apply the camera’s white balance and vary exposure digitally. Native drives the 500T layers with fixed channel gains. Fit + spectral applies the camera’s approximate matrix to linear AWG4 and uses spektrafilm’s layer model. Fit only keeps the native gains after the matrix. Every path develops 500T and prints to 2383.</p>
+      <p>Probes mark two patches. Signed contrast is the difference of their mean linear display luminances divided by their sum. Stronger separation can coexist with worse colour or less convincing depth. The last two scenes isolate a simulated veil and a mathematical gradient.</p>
+    </details>
+    <p id="unavailable" hidden>No study images are embedded in this file.</p>
+  </div>
+
+  <script id="study" type="application/json">/*STUDY*/</script>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    function readStudy() {
+      const element = byId('study');
+      const payload = element.textContent.trim();
+      element.remove();
+      return payload.startsWith('{') ? JSON.parse(payload) : null;
+    }
+    const study = readStudy();
+
+    if (study?.scenes.length) {
+      init(study);
+    } else {
+      byId('scene').disabled = true;
+      byId('unavailable').hidden = false;
+    }
+
+    function init({ scenes, images }) {
+      const sceneSelect = byId('scene');
+      const pairSelect = byId('pair');
+      const plate = byId('plate');
+      const wipeControl = byId('wipe-control');
+      const exposures = byId('exposures');
+      const probes = byId('probes');
+      const toggleProbes = byId('toggle-probes');
+      const viewButtons = [...document.querySelectorAll('[data-view]')];
+      const layers = ['a', 'b'].map((side) => byId('layer-' + side));
+      const frames = ['a', 'b'].map((side) => byId('image-' + side));
+      const labels = ['A', 'B'];
+      let scene, pair, order, ev, view, swapped, detail, wipe, verdict;
+      let activePointer = null;
+
+      function options(select, choices) {
+        select.replaceChildren(...choices.map(({ name }, index) => new Option(name, index)));
+      }
+
+      function changeScene() {
+        scene = scenes[Number(sceneSelect.value)];
+        byId('source').textContent = scene.source;
+        byId('question').textContent = scene.question;
+        byId('note').textContent = scene.note;
+        const boxes = scene.boxes ?? [];
+        probes.replaceChildren(...boxes.map(probeBox));
+        probes.hidden = true;
+        toggleProbes.hidden = boxes.length === 0;
+        toggleProbes.setAttribute('aria-pressed', 'false');
+        options(pairSelect, scene.pairs);
+        pairSelect.disabled = scene.pairs.length === 1;
+        startTrial();
+      }
+
+      function startTrial() {
+        pair = scene.pairs[Number(pairSelect.value)];
+        const steps = Object.keys(pair.images).sort((a, b) => Number(a) - Number(b));
+        order = Math.random() < 0.5 ? [0, 1] : [1, 0];
+        ev = steps.includes('0') ? '0' : steps[0];
+        view = 'wipe';
+        swapped = false;
+        detail = false;
+        verdict = null;
+        const [x, y] = scene.focus;
+        plate.style.setProperty('--focus-x', 100 * x + '%');
+        plate.style.setProperty('--focus-y', 100 * y + '%');
+        exposures.replaceChildren(...steps.map(exposureButton));
+        byId('choices').hidden = false;
+        byId('skip').hidden = false;
+        byId('reveal').hidden = true;
+        setWipe(50);
+        showExposure();
+        showView();
+      }
+
+      function formatEV(step) {
+        return (Number(step) > 0 ? '+' : '') + step + ' EV';
+      }
+
+      function probeBox([left, top, width, height], index) {
+        const box = document.createElement('span');
+        box.className = 'probe';
+        box.style.left = 100 * left + '%';
+        box.style.top = 100 * top + '%';
+        box.style.width = 100 * width + '%';
+        box.style.height = 100 * height + '%';
+        const number = document.createElement('span');
+        number.textContent = index + 1;
+        box.append(number);
+        return box;
+      }
+
+      function exposureButton(step) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.value = step;
+        button.textContent = formatEV(step);
+        button.addEventListener('click', () => {
+          ev = step;
+          showExposure();
+        });
+        return button;
+      }
+
+      function showExposure() {
+        const keys = pair.images[ev];
+        frames.forEach((frame, side) => {
+          const source = images[keys[order[side]]];
+          if (frame.getAttribute('src') !== source) frame.src = source;
+        });
+        measurePlate();
+        for (const button of exposures.children) {
+          button.setAttribute('aria-pressed', String(button.value === ev));
+        }
+        if (verdict !== null) showResult();
+      }
+
+      function measurePlate() {
+        const frame = frames[order[0]];
+        if (frame.naturalHeight) plate.style.setProperty('--aspect', frame.naturalWidth / frame.naturalHeight);
+      }
+
+      function showView() {
+        const split = view === 'wipe';
+        const left = swapped ? 1 : 0;
+        layers.forEach((layer, side) => {
+          layer.hidden = !split && view !== labels[side].toLowerCase();
+          layer.dataset.placement = split && side === left ? 'left' : 'right';
+        });
+        wipeControl.hidden = !split;
+        byId('left-label').textContent = split ? labels[left] : view.toUpperCase();
+        byId('right-label').textContent = labels[1 - left];
+        byId('swap').setAttribute('aria-pressed', String(swapped));
+        byId('detail').setAttribute('aria-pressed', String(detail));
+        plate.dataset.detail = String(detail);
+        for (const button of viewButtons) {
+          button.setAttribute('aria-pressed', String(button.dataset.view === view));
+        }
+        setWipe(wipe);
+      }
+
+      function setWipe(position) {
+        wipe = Math.round(Math.max(0, Math.min(100, position)));
+        plate.style.setProperty('--wipe', wipe + '%');
+        wipeControl.setAttribute('aria-valuenow', wipe);
+        const left = swapped ? 1 : 0;
+        wipeControl.setAttribute('aria-valuetext', labels[left] + ' ' + wipe + '%, ' + labels[1 - left] + ' ' + (100 - wipe) + '%');
+        byId('left-label').hidden = view === 'wipe' && wipe < 9;
+        byId('right-label').hidden = view !== 'wipe' || wipe > 91;
+      }
+
+      function reveal(choice) {
+        verdict = choice;
+        byId('choices').hidden = true;
+        byId('skip').hidden = true;
+        byId('vote').textContent = choice === '' ? 'Revealed without a vote.' : 'Your vote · ' + choice;
+        const identities = [pair.a, pair.b];
+        byId('identity-a').textContent = identities[order[0]];
+        byId('identity-b').textContent = identities[order[1]];
+        byId('explanation').textContent = pair.explain;
+        byId('sources').replaceChildren(...scene.links.map(({ label, url }) => {
+          const link = document.createElement('a');
+          link.textContent = label;
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          return link;
+        }));
+        showResult();
+        byId('reveal').hidden = false;
+        byId('reveal-title').focus({ preventScroll: true });
+      }
+
+      function showResult() {
+        byId('result').textContent = formatEV(ev) + ' · ' + pair.results[ev];
+      }
+
+      function moveWipe(event) {
+        const { left, width } = plate.getBoundingClientRect();
+        setWipe(100 * (event.clientX - left) / width);
+      }
+
+      sceneSelect.addEventListener('change', changeScene);
+      pairSelect.addEventListener('change', startTrial);
+      frames.forEach((frame) => frame.addEventListener('load', measurePlate));
+      viewButtons.forEach((button) => button.addEventListener('click', () => {
+        view = button.dataset.view;
+        showView();
+      }));
+      byId('swap').addEventListener('click', () => {
+        swapped = !swapped;
+        view = 'wipe';
+        showView();
+      });
+      byId('detail').addEventListener('click', () => {
+        detail = !detail;
+        showView();
+      });
+      toggleProbes.addEventListener('click', () => {
+        probes.hidden = !probes.hidden;
+        toggleProbes.setAttribute('aria-pressed', String(!probes.hidden));
+      });
+      byId('reset').addEventListener('click', startTrial);
+      document.querySelectorAll('[data-vote]').forEach((button) => {
+        button.addEventListener('click', () => reveal(button.dataset.vote));
+      });
+      byId('skip').addEventListener('click', () => reveal(''));
+      wipeControl.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        activePointer = event.pointerId;
+        wipeControl.setPointerCapture(activePointer);
+        moveWipe(event);
+      });
+      wipeControl.addEventListener('pointermove', (event) => {
+        if (activePointer === event.pointerId) moveWipe(event);
+      });
+      wipeControl.addEventListener('lostpointercapture', () => { activePointer = null; });
+      wipeControl.addEventListener('keydown', (event) => {
+        const positions = { ArrowLeft: wipe - 5, ArrowDown: wipe - 5, ArrowRight: wipe + 5, ArrowUp: wipe + 5, Home: 0, End: 100 };
+        if (!Object.hasOwn(positions, event.key)) return;
+        event.preventDefault();
+        setWipe(positions[event.key]);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+            event.repeat || event.target.closest('input, select, textarea, [contenteditable]')) return;
+        const keys = { a: viewButtons[0], w: viewButtons[1], b: viewButtons[2], x: byId('swap'), d: byId('detail') };
+        const key = event.key.toLowerCase();
+        if (Object.hasOwn(keys, key)) {
+          event.preventDefault();
+          keys[key].click();
+        }
+      });
+      options(sceneSelect, scenes);
+      changeScene();
+      byId('workspace').hidden = false;
+    }
+  </script>
+</body>
+</html>

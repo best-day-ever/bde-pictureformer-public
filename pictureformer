@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+umask 077
+unset PYTHONPATH
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ "${1-}" = "--film" ]; then
+    shift
+    exec uv run --with 'mcp>=1.14,<2' --script "$here/arriraw/film_layers.py" --hub "$@"
+fi
+exec uv run --python 3.13 --script "$here/arriraw/hub.py" "$@"

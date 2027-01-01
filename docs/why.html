@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Explore camera colour fits, film, Bayer reconstruction and Pictureformer with interactive spectra, a red enamel exposure study and measured SDR comparisons.">
+<title>Why mix the channels? | BDE Pictureformer</title>
+<style>
+/* Hallmark · shape: editorial · genre: atmospheric · theme: Darkroom (existing) · hero: Stage · signature: linked enamel studies · nav: wordmark and playground · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: V, keep the same exposure and equal surrounds on both samples */
+/* Hallmark · hero-review: fix · 2 findings · 2 resolved · common tighter crop and specific viewing cue */
+/* Hallmark · finish-review: subagent · heading leading, linked exposure study and more specific section titles */
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(12.5% 0.008 55); --color-paper-2: oklch(16% 0.009 55); --color-paper-3: oklch(20.5% 0.01 55);
+  --color-ink: oklch(92% 0.012 78); --color-ink-2: oklch(80% 0.012 75); --color-muted: oklch(64% 0.012 65);
+  --color-rule: oklch(29% 0.01 55);
+  --color-accent: oklch(73% 0.15 58); --color-accent-deep: oklch(50% 0.11 52); --color-accent-ink: oklch(12.5% 0.008 55); --color-focus: oklch(73% 0.15 58);
+  --font-display: "Sofia Sans Extra Condensed", ui-sans-serif, sans-serif; --font-body: "Barlow", ui-sans-serif, sans-serif;
+  --font-outlier: var(--font-body);
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.005em; --display-weight: 200; --grain: 0.07;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+.lead { font-size: var(--text-lead); line-height: 1.45; max-width: 52ch; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+:root {
+  --gutter: 32px;
+  --text-display: 3rem;
+  --text-section: 2rem;
+  --color-muted: oklch(73% 0.012 65);
+  --color-field: oklch(57% 0.009 55);
+  --color-plane: oklch(23% 0.009 55);
+  --mat-default: rgb(54 54 54);
+  --cursor-ink: oklch(98% 0.001 55);
+  --cursor-shadow: oklch(14% 0.001 55);
+  --space-panel: 20px;
+}
+.shell { max-width:var(--container); margin:auto; padding-inline:var(--gutter); }
+.masthead,.brand,.links,.subject-bar,.group,figcaption,.scene-note,.settings-header,.field-name,.footer {
+  display:flex; align-items:center; gap:var(--space-sm);
+}
+.masthead,.subject-bar,figcaption,.scene-note,.settings-header,.field-name,.footer { justify-content:space-between; }
+.masthead { min-height:96px; padding-block:var(--space-md); border-bottom:1px solid var(--color-rule); }
+h1,h2 { text-transform:uppercase; line-height:1.12; }
+.brand { font-size:var(--text-sm); color:var(--color-ink-2); white-space:nowrap; }
+.brand h1 { color:var(--color-ink); }
+.brand span { padding-left:var(--space-md); border-left:1px solid var(--color-rule); }
+.intro { color:var(--color-muted); font-size:var(--text-sm); max-width:36ch; margin-right:auto; padding-left:var(--space-lg); line-height:1.4; }
+.links { gap:var(--space-lg); }
+.links a,.quiet,.group button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-xs); white-space:nowrap; }
+.links a { height:44px; color:var(--color-ink); text-decoration-color:var(--color-field); text-underline-offset:.3em; }
+.links svg,.quiet svg,.views svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; flex-shrink:0; }
+button,select,summary { cursor:pointer; }
+button,select { color:inherit; border-radius:0; background:transparent; }
+button { min-height:36px; border:none; padding:var(--space-2xs) var(--space-sm); }
+button,select,.group,.field,summary,.quiet,.readings dt,figcaption,.scene-note,.footer,.advanced p { font-size:var(--text-sm); }
+:where(button,input,select,a,canvas,summary):focus-visible { outline:2px solid var(--color-focus); outline-offset:2px; }
+button:disabled,select:disabled,input:disabled,[aria-disabled=true] { opacity:.55; cursor:not-allowed; }
+button[aria-busy=true] { cursor:progress; }
+button:active,a:active,summary:active,select:active { background:var(--color-rule); }
+input:active { cursor:grabbing; }
+input[type=range] { appearance:none; width:100%; margin:0; height:32px; background:transparent; cursor:ew-resize; }
+input[type=range]::-webkit-slider-runnable-track { height:2px; background:var(--color-field); }
+input[type=range]::-moz-range-track { height:2px; background:var(--color-field); }
+input[type=range]::-webkit-slider-thumb { appearance:none; height:18px; width:8px; margin-top:calc(-1 * var(--space-xs)); background:var(--color-accent); }
+input[type=range]::-moz-range-thumb { border:none; border-radius:0; height:18px; width:8px; background:var(--color-accent); }
+/* Sofia Sans Extra Condensed via Fontsource
+Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans) SofiaSansExtraCondensed-Italic[wght].ttf: Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face { font-family:"Sofia Sans Extra Condensed"; font-style:normal; font-weight:200; font-display:swap; src:url(data:font/woff2;base64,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) format("woff2"); }
+
+/* Barlow via Fontsource
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ThinItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraLight.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraLightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Light.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-LightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Regular.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Italic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Medium.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-MediumItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-SemiBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-SemiBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Bold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-BoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-ExtraBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-Black.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) Barlow-BlackItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face { font-family:"Barlow"; font-style:normal; font-weight:400; font-display:swap; src:url(data:font/woff2;base64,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) format("woff2"); }
+:root {
+  --article-size:clamp(1.075rem,1.3vw,1.25rem);
+  --article-gap:clamp(32px,6vw,88px);
+  --measure:60ch;
+}
+
+.wordmark { font:var(--display-weight) var(--text-2xl)/1 var(--font-display); color:var(--color-ink); text-transform:uppercase; text-decoration:none; }
+.masthead { min-height:84px; }
+.links a { font-size:var(--text-md); }
+article { font-size:var(--article-size); line-height:1.55; }
+article a,.links a:hover,.footer a:hover { color:var(--color-accent); }
+article a:hover { color:var(--color-ink); }
+h1,h2,h3 { overflow-wrap:break-word; min-width:0; }
+h1 { font-size:clamp(4rem,6.6vw,6.1rem); line-height:1.02; max-width:12ch; }
+h2 { font-size:clamp(2.4rem,4vw,3.8rem); line-height:1.06; }
+.exhibit { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.65fr); align-items:center; gap:var(--article-gap); padding-block:var(--article-gap); }
+.exhibit p { color:var(--color-ink-2); max-width:31ch; margin-block:var(--space-lg); }
+.exhibit figure { min-width:0; margin:0; }
+#pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-xs); background:var(--mat-default); padding:var(--space-xs); }
+#pair canvas { display:block; width:100%; height:auto; }
+.exhibit figcaption { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-block:var(--space-xs) var(--space-md); font-size:var(--text-md); color:var(--color-ink-2); text-align:center; }
+.exhibit figcaption small { color:var(--color-muted); font-size:var(--text-sm); margin-left:var(--space-xs); }
+.exhibit label { display:grid; grid-template-columns:auto minmax(0,1fr) 4.5em; gap:var(--space-md); align-items:center; font-size:var(--text-md); }
+.exhibit output { text-align:right; color:var(--color-accent); font-variant-numeric:tabular-nums; }
+.exhibit a { font-size:var(--text-md); }
+@media (max-width:60rem) {
+  .exhibit { grid-template-columns:minmax(0,1fr); gap:var(--space-lg); }
+  h1 { max-width:none; font-size:clamp(3rem,8vw,4.75rem); }
+  .exhibit p { margin-block:var(--space-sm); max-width:50ch; }
+}
+@media (max-width:40rem) {
+  :root { --gutter:16px; }
+  .masthead { min-height:68px; }
+  .brand span { display:none; }
+  .exhibit figcaption small { display:block; margin:0; }
+  .exhibit label { gap:var(--space-xs); }
+  #pair { gap:var(--space-2xs); padding:var(--space-2xs); }
+  input[type=range] { height:44px; }
+}
+.chapter {
+  display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.65fr);
+  gap:var(--article-gap); padding-block:var(--article-gap); border-top:1px solid var(--color-rule);
+}
+.chapter h2 { align-self:start; max-width:17ch; text-wrap:balance; }
+@media (min-width:61rem) {
+  .chapter h2 { position:sticky; top:var(--space-xl); }
+  .exhibit { padding-block:calc(var(--article-gap) + var(--space-lg)) calc(var(--article-gap) - var(--space-lg)); }
+  .chapter:first-of-type { padding-top:clamp(56px,4.5vw,68px); }
+}
+.copy { min-width:0; color:var(--color-ink-2); }
+.copy p { max-width:var(--measure); }
+.copy p + p { margin-top:1em; }
+.copy strong { font-weight:400; color:var(--color-ink); }
+.copy h3 { font:400 var(--text-xl)/1.3 var(--font-body); color:var(--color-ink); margin-bottom:var(--space-xs); }
+.copy h3:not(:first-child) { margin-top:var(--space-xl); }
+.trial { font-size:var(--text-md); }
+.spectrum {
+  margin:var(--space-lg) 0;
+  padding:clamp(12px,3vw,24px);
+  border:1px solid var(--color-rule);
+  background:var(--color-paper-2);
+  font-variant-numeric:tabular-nums;
+}
+.spectrum figcaption { color:var(--color-ink); }
+.spectrum-lines {
+  --plot-height:clamp(72px,12vw,124px);
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  margin:var(--space-md) 0;
+  background:linear-gradient(to top,var(--color-rule) 1px,transparent 1px) left top/100% var(--plot-height) no-repeat,
+             linear-gradient(to top,var(--color-rule) 1px,transparent 1px) left top/100% calc(var(--plot-height) / 2) no-repeat;
+  text-align:center;
+}
+.spectrum-lines > div:last-child { grid-column:5; }
+.spectrum-lines > div::before {
+  content:"";
+  display:block;
+  width:clamp(7px,1.65vw,14px);
+  height:var(--plot-height);
+  margin:0 auto var(--space-xs);
+  background:linear-gradient(to top,var(--line-color) calc(var(--line-power) * 50%),transparent 0);
+}
+.spectrum dt { color:var(--color-muted); font-size:var(--text-sm); }
+.spectrum dd { margin:0; color:var(--color-ink); }
+.spectrum-lines dd { font-size:var(--text-md); }
+.spectrum-control { display:grid; grid-template-columns:auto minmax(0,1fr) 6ch; align-items:center; gap:var(--space-xs); font-size:var(--text-sm); }
+.spectrum-control output { color:var(--color-accent); text-align:right; }
+.spectrum-readings {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-md);
+  margin:var(--space-sm) 0 0;
+  padding-top:var(--space-sm);
+  border-top:1px solid var(--color-rule);
+}
+.spectrum-readings dd { font-size:var(--text-xl); }
+.spectrum-method { margin-top:var(--space-sm); font-size:var(--text-md); }
+.spectrum-method summary { color:var(--color-accent); width:fit-content; }
+.spectrum-method p { margin-top:var(--space-xs); }
+.spectrum-weights { margin:var(--space-xs) 0; padding-left:1.25em; font-variant-numeric:tabular-nums; }
+.measurements { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:var(--text-md); margin-top:var(--space-lg); }
+.measurements th,.measurements td { border-bottom:1px solid var(--color-rule); padding:var(--space-sm) 0; font-weight:400; text-align:right; }
+.measurements th:first-child { text-align:left; }
+.measurements thead th { font-size:var(--text-sm); color:var(--color-muted); }
+.measurements tbody tr:first-child { color:var(--color-ink); }
+.measurements canvas { width:clamp(38px,4vw,60px); height:1.55em; margin-right:var(--space-sm); vertical-align:middle; }
+.measurements td span { display:inline-block; min-width:3.25em; vertical-align:middle; }
+.measurements + .note { margin-block:var(--space-md) var(--space-lg); font-size:var(--text-md); color:var(--color-muted); }
+.footer { display:flex; flex-wrap:wrap; gap:var(--space-lg); padding-block:var(--space-xl); color:var(--color-muted); border-top:1px solid var(--color-rule); }
+.footer a:first-child { margin-right:auto; color:var(--color-accent); }
+@media (max-width:60rem) {
+  .chapter { grid-template-columns:minmax(0,1fr); gap:var(--space-lg); }
+  .chapter h2 { max-width:26ch; }
+  .chapter .copy { max-width:var(--measure); }
+}
+@media (max-width:40rem) {
+  .measurements { font-size:var(--text-sm); }
+  .measurements td span { min-width:0; }
+  .measurements canvas { display:block; margin:0 0 var(--space-2xs) auto; width:clamp(40px,11vw,60px); }
+  .footer { gap:var(--space-md); }
+}
+.contents {
+  display:flex; flex-wrap:wrap; gap:0 var(--space-lg); align-items:center;
+  padding-block:var(--space-sm); border-top:1px solid var(--color-rule);
+  font-size:var(--text-md);
+}
+.contents a { display:inline-flex; align-items:center; min-height:44px; color:var(--color-ink-2); text-decoration-color:var(--color-field); }
+.contents a:hover { color:var(--color-accent); }
+.copy details { margin-block:var(--space-md); font-size:var(--text-md); max-width:68ch; }
+.copy details:last-child { margin-bottom:0; }
+.copy details p { max-width:66ch; }
+.copy summary { padding-block:var(--space-sm); color:var(--color-accent); }
+.copy summary:hover { color:var(--color-ink); }
+.maths { border-block:1px solid var(--color-rule); }
+.maths[open] { padding-bottom:var(--space-md); }
+.maths[open] summary { margin-bottom:var(--space-xs); }
+.equation {
+  margin-block:var(--space-md); padding-left:var(--space-md); border-left:2px solid var(--color-accent);
+  color:var(--color-ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.equation p + p { margin-top:.4em; }
+.protocol { padding-left:1.35em; margin-block:var(--space-md); max-width:var(--measure); }
+.protocol li { padding-left:var(--space-xs); margin-block:var(--space-md); }
+.protocol li::marker { color:var(--color-accent); }
+.mosaic {
+  background:var(--color-paper-2); padding:clamp(12px,3vw,24px); margin:var(--space-lg) 0;
+  border:1px solid var(--color-rule); font-size:var(--text-md); font-variant-numeric:tabular-nums;
+}
+.mosaic figcaption { color:var(--color-ink); }
+.cfa-study { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:var(--space-lg); margin-block:var(--space-md); }
+.cfa { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; }
+.cfa > * {
+  display:grid; place-items:center; aspect-ratio:1; font-style:normal; font-weight:400;
+  font-size:var(--text-sm); color:var(--color-muted); background:var(--color-paper-3);
+}
+.cfa b { color:#ffb5a9; background:#502b26; }
+.cfa i { color:#abe0a2; background:#263c2d; }
+#red-site { background:#ffc1aa; color:#341806; }
+.mosaic dl { margin:0; }
+.mosaic dt { font-size:var(--text-sm); color:var(--color-muted); }
+.mosaic dd { margin:0 0 var(--space-xs); color:var(--color-ink); font-size:var(--text-xl); }
+.red-control { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:var(--text-sm); margin-top:var(--space-md); }
+.red-control output { color:var(--color-accent); }
+.red-control input { grid-column:1 / -1; }
+.mosaic .equation { margin-bottom:0; }
+@media (max-width:40rem) {
+  .contents { column-gap:var(--space-md); }
+  .cfa-study { grid-template-columns:1fr; gap:var(--space-md); }
+  .cfa { width:min(100%, 300px); justify-self:center; }
+  .mosaic .equation { padding-left:var(--space-xs); font-size:var(--text-sm); }
+}
+.study { margin:var(--space-lg) 0; font-size:var(--text-md); font-variant-numeric:tabular-nums; }
+.study figcaption { display:block; line-height:1.55; margin-top:var(--space-sm); color:var(--color-muted); }
+.study figcaption strong { color:var(--color-ink); }
+.study-frame { position:relative; isolation:isolate; overflow:hidden; background:var(--mat-default); }
+.study canvas { display:block; width:100%; height:auto; }
+.study[data-study=leds] canvas,.study[data-study=eyepiece] canvas { image-rendering:pixelated; }
+.study canvas + canvas { position:absolute; inset:0; clip-path:inset(0 0 0 var(--cut,50%)); }
+.seam { position:absolute; inset-block:0; left:var(--cut,50%); width:36px; transform:translateX(-50%); pointer-events:none; }
+.seam::before { content:""; position:absolute; inset-block:0; left:calc(50% - 1px); width:2px;
+  background:var(--cursor-ink); box-shadow:0 0 3px var(--cursor-shadow); }
+.seam::after { content:'‹  ›'; white-space:pre; position:absolute; bottom:10%; left:50%; transform:translateX(-50%);
+  color:var(--cursor-ink); background:var(--cursor-shadow); border:1px solid currentColor; border-radius:50%;
+  font-size:var(--text-lg); line-height:1; width:34px; height:34px; display:grid; place-items:center; }
+.study-frame .wipe { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+.study-frame:focus-within { outline:2px solid var(--color-focus); outline-offset:3px; }
+.study-choices { display:grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items:stretch; }
+.study-choices button { min-height:44px; padding:var(--space-xs) var(--space-2xs); color:var(--color-ink-2); }
+.study-choices .view-left { text-align:left; padding-left:0; }
+.study-choices .view-right { text-align:right; padding-right:0; }
+.study-choices button:is(:hover,[aria-pressed=true]),.study output,.study-loader button { color:var(--color-accent); }
+.study-controls { padding-block:var(--space-xs); border-bottom:1px solid var(--color-rule); }
+.ev-line { display:grid; grid-template-columns:auto minmax(0,1fr) 4.7em; align-items:center; gap:var(--space-sm); }
+.ev-line output { text-align:right; }
+.alternate { display:flex; align-items:center; gap:var(--space-xs); min-height:40px; cursor:pointer; }
+.alternate input { accent-color:var(--color-accent); width:18px; height:18px; }
+.spot { display:flex; flex-wrap:wrap; gap:var(--space-xs) var(--space-lg); margin-block:var(--space-sm); font-size:var(--text-sm); }
+.spot span { display:inline-flex; gap:var(--space-xs); align-items:center; }
+.spot span::before { content:""; width:1.75em; height:1.4em; background:var(--sample); }
+.study-frame[aria-busy=true]::after { content:"Rendering…"; position:absolute; bottom:0; right:0; pointer-events:none;
+  font-size:var(--text-sm); padding:var(--space-2xs) var(--space-xs); background:var(--cursor-shadow); color:var(--cursor-ink); }
+.study-loader { background:var(--color-paper-2); display:grid; justify-items:center; align-content:center; padding:var(--space-md);
+  text-align:center; gap:var(--space-xs); aspect-ratio:16/9; }
+.study-loader input { min-width:0; max-width:100%; }
+.study [hidden] { display:none; }
+@media (max-width:40rem) {
+  .study-choices button,.study figcaption { font-size:var(--text-sm); }
+  .study-choices button { min-height:48px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <div class="brand"><a class="wordmark" href="index.html">Pictureformer</a><span>BDE / Study 01</span></div>
+    <nav class="links" aria-label="Study"><a href="index.html">Playground</a></nav>
+  </header>
+  <template id="study-template">
+    <div class="study-ui" hidden>
+      <div class="study-choices" role="group">
+        <button type="button" class="view-left" data-at="100"></button>
+        <button type="button" data-at="50">Split</button>
+        <button type="button" class="view-right" data-at="0"></button>
+      </div>
+      <div class="study-frame">
+        <canvas aria-hidden="true"></canvas>
+        <canvas aria-hidden="true"></canvas>
+        <span class="seam" aria-hidden="true"></span>
+        <input class="wipe" type="range" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="study-controls">
+        <label class="ev-line">Exposure<input type="range" min="-6" max="6" step=".125"><output></output></label>
+        <label class="alternate" hidden><input type="checkbox"><span></span></label>
+      </div>
+    </div>
+    <div class="study-loader" role="status">
+      <span>Loading the image…</span>
+      <button type="button" hidden>Retry</button>
+      <input type="file" accept=".bin" hidden>
+    </div>
+  </template>
+  <main>
+    <article>
+      <header class="exhibit">
+        <div>
+          <h1>Why mix the channels?</h1>
+          <p>Raise exposure and watch the red paint around each reflection.</p>
+          <a id="open-wipe" href="index.html?wipe=base-pf&amp;ev=2">Try the full wipe</a>
+        </div>
+        <figure id="experiment" hidden>
+          <div id="pair">
+            <canvas width="330" height="330" aria-label="Red enamel with independent channel responses"></canvas>
+            <canvas width="330" height="330" aria-label="Same enamel with Pictureformer’s default mix"></canvas>
+          </div>
+          <figcaption><span>Pictureformer<small>Mix Off</small></span><span>Pictureformer<small>14% mix</small></span></figcaption>
+          <label>Exposure<input id="gain" type="range" min="-3" max="6" step=".125" value="2"><output for="gain" id="reading"></output></label>
+        </figure>
+        <noscript>Enable JavaScript to change the exposure of the two enamel samples.</noscript>
+      </header>
+      <nav class="contents" aria-label="In this article">
+        <a href="#skyline">City lights</a>
+        <a href="#colourimetry">Colourimetry</a>
+        <a href="#spectra">Two spectra</a>
+        <a href="#film">Film</a>
+        <a href="#debayer">Debayering</a>
+        <a href="#formation">The maths</a>
+        <a href="#measurements">Measurements</a>
+        <a href="#renderers">Other transforms</a>
+        <a href="#portrait">Skin</a>
+        <a href="#raw-test">RAW experiment</a>
+      </nav>
+      <section class="chapter">
+        <h2>Paint or sticker?</h2>
+        <div class="copy">
+          <p>Start at the white reflection. Look down and right. The changing red tells you how the ball turns away from the light. Flatten that gradient and the reflection can look like a white sticker.</p>
+          <p>On the left, Pictureformer (Mix Off) sets Record Mix, Flight and Local mix to zero. Each channel follows its own curve. On the right, a strong signal in one channel can lift the other two. <strong>We give up some redness to keep a change in illumination visible.</strong> If you lose the distinction between the reflection and the paint, we have gone too far.</p>
+          <p>In his <a href="https://github.com/sobotka/AgX-S2O3/discussions/2">discussion of gradients</a>, Troy Sobotka asks how changes across an image affect the shapes we see. His <a href="https://github.com/sobotka/scise/wiki/Picture-Formation">definition of picture formation</a> includes the operations that produce those visual cues. That question led us to build this test. The <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/model.py">equations</a> are our own.</p>
+          <p>In a <a href="https://pubmed.ncbi.nlm.nih.gov/21873616/">2011 experiment</a>, Marlow, Kim and Anderson moved or rotated highlights relative to the surrounding shading. They wrote, <q>Both manipulations reduced perceived gloss.</q> Here we keep the reflection in place and change the gradient around it. Whether that also changes the impression of gloss is a question for the viewer.</p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <h2>Red has a ceiling</h2>
+        <div class="copy">
+          <p>Turn the red primary all the way up in our idealised <a href="https://registry.color.org/rgb-registry/bt709">Rec.709 display model</a>. Leave green and blue off. You have reached <strong>21.26% of white luminance</strong>. A red lamp in the scene can still get a hundred times brighter. How can the screen show the difference?</p>
+          <p>With independent curves, a zero green or blue input stays at zero. Once red is close to its limit, very little changes on screen. Pictureformer lets the other primaries contribute more as exposure rises. That gives the lamp a brighter centre. It can also turn a deeply coloured stage light pastel too soon.</p>
+          <details class="maths">
+            <summary>Where the 21.26% comes from</summary>
+            <p>Assume D65 white and zero black. Raise each gamma 2.4 code to the power 2.4 to obtain linear display light. Apply the <a href="https://www.w3.org/TR/2025/REC-WCAG21-20250506/relative-luminance.html">linear RGB luminance weights</a> for these primaries.</p>
+            <p class="equation">Y = 0.2126 R + 0.7152 G + 0.0722 B</p>
+            <p>White (1, 1, 1) gives 1. Pure red (1, 0, 0) gives 0.2126. That ratio concerns light coming off the display. It tells us neither the lamp’s power on set nor how bright the patch looks to a viewer.</p>
+          </details>
+          <figure class="study" data-study="skyline" id="skyline" data-ev="-1" data-left="Mix Off" data-right="Pictureformer">
+            <figcaption><strong>Shanghai Bund.</strong> Drag the divider over the red windows and the violet tower. Lower exposure until you can pick out individual lights. Select either name to see that view alone. The panorama’s primaries are unknown, so both sides use its RGB directly. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=-1#shanghai">Full frame</a></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="chapter" id="colourimetry">
+        <h2>The colourimetry problem</h2>
+        <div class="copy">
+          <p>Imagine the same red car under a tungsten lamp and a narrow-band LED. We want the paint to stay recognisable, and we want to see the light change as the bonnet turns. <strong>Which differences in the light actually reach Pictureformer?</strong></p>
+          <h3>What a photosite keeps</h3>
+          <p>A filtered photosite collects charge during an exposure. Its <a href="https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf#page=7">response depends on wavelength</a>. Photons at different wavelengths carry different amounts of energy, and the detector converts some to electrons more efficiently than others. Even a perfectly linear RAW value gives us just one weighted sum at that site.</p>
+          <details class="maths">
+            <summary>From photons to a RAW number</summary>
+            <p>In the <a href="https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf#page=8">EMVA 1288 linear model, equations 4–6</a>, let N be the number of incident photons in each wavelength band and η the effective quantum efficiency for that band. Let K be the gain in digital units per electron.</p>
+            <p class="equation">Mean code = dark signal + K × Σ (η × N)</p>
+            <p>Suppose 1,000 photons arrive in one band, η = 0.4, K = 0.5 and the dark signal is 64. We expect 400 electrons from the light and a code of 264. A second band with η = 0.2 would need twice as many photons to give the same reading. This simplified example assumes linear response below saturation and averages over noise.</p>
+          </details>
+          <h3>What a colour fit asks for</h3>
+          <p>For a colour match we want a different set of sums, the <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE standard observer’s X, Y and Z</a>. Y weights the spectrum for photopic luminance. An exact linear conversion for every spectrum requires the camera sensitivities to span the same space as those three weighting functions. This is the <a href="https://arxiv.org/pdf/2005.06421#page=1">Luther condition</a>.</p>
+          <p>When that condition fails, we can fit a matrix to examples. The <a href="https://colour.readthedocs.io/en/v0.4.7/generated/colour.matrix_idt.html">Colour implementation</a> takes camera sensitivities, an illuminant and a training set that defaults to 190 samples. A good match there can leave an error under a different lamp. A fit helps match cameras, but its accuracy depends on the spectra we ask it to handle.</p>
+          <h3>Where we enter today</h3>
+          <p>In a typical camera-to-log workflow the camera has already applied a colour conversion. <a href="https://www.arri.com/en/learn/image-science/reveal-color-science">ARRI describes two distinct steps</a>. ADA-7 reconstructs <q>camera-native RGB image data</q> from ARRIRAW. ACE4 takes that RGB into ARRI Wide Gamut 4. Decoding the <a href="https://www.arri.com/resource/blob/278790/dc29f7399c1dc9553d329e27f1409a89/2022-05-arri-logc4-specification-data.pdf#page=6">LogC4 curve</a> leaves us in AWG4.</p>
+          <p><strong>Direct starts with the channels we receive.</strong> It can skip a further conversion. It cannot reach back through the file to the mosaic. Even the F65 plates in this viewer arrived as <a href="https://mango.blender.org/production/4-tb-original-4k-footage-available-as-cc-by/">scene-linear Rec.709</a>. We have no general way to turn those files back into the original sensor measurements or the spectrum that lit the set.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="spectra">
+        <h2>Same RGB, different Y</h2>
+        <div class="copy" id="spectral-example">
+          <p>For this example we invented a camera with three simple spectral sensitivities. Aim it at a uniform patch lit by narrow spectral lines. Move the slider to trade one spectrum for another. Total radiant power stays at three units. Watch the camera readings and the <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">standard observer’s Y</a>.</p>
+          <figure class="spectrum" aria-labelledby="spectrum-caption">
+            <figcaption id="spectrum-caption">Relative radiant power by wavelength</figcaption>
+            <dl class="spectrum-lines">
+              <div style="--line-color:#9c95fc;--line-power:1"><dt>450 nm</dt><dd data-line-power>1.00</dd></div>
+              <div style="--line-color:#6cd8cb;--line-power:0"><dt>500 nm</dt><dd data-line-power>0.00</dd></div>
+              <div style="--line-color:#b4d975;--line-power:2"><dt>550 nm</dt><dd data-line-power>2.00</dd></div>
+              <div style="--line-color:#ec765c;--line-power:0"><dt>650 nm</dt><dd data-line-power>0.00</dd></div>
+            </dl>
+            <div class="spectrum-control" hidden>
+              <label for="spectrum-blend">Blend A to B</label>
+              <input id="spectrum-blend" type="range" min="0" max="100" value="0">
+              <output for="spectrum-blend" id="spectrum-fraction">0% B</output>
+            </div>
+            <dl class="spectrum-readings">
+              <div><dt>Camera RGB</dt><dd id="spectrum-rgb">(1, 1, 1)</dd></div>
+              <div><dt>Relative CIE Y</dt><dd id="spectrum-y" aria-live="polite">2.028</dd></div>
+            </dl>
+          </figure>
+          <p>In wavelength order, A has powers (1, 0, 2, 0) and B has (0, 2, 0, 1). Both give the camera <strong>RGB (1, 1, 1)</strong>. Relative CIE Y is 2.028 for A and 0.753 for B. Any fit using only the camera RGB must give the same answer for both spectra, so it cannot recover both Y values.</p>
+          <details class="spectrum-method">
+            <summary>Show the weights and arithmetic</summary>
+            <p>Each wavelength has an invented camera response (R, G, B) per unit of power and a CIE standard observer weight ȳ.</p>
+            <ul class="spectrum-weights">
+              <li>450 nm · RGB (0, 0, 1) · ȳ 0.038</li>
+              <li>500 nm · RGB (0, 0.5, 0.5) · ȳ 0.323</li>
+              <li>550 nm · RGB (0.5, 0.5, 0) · ȳ 0.9949501</li>
+              <li>650 nm · RGB (1, 0, 0) · ȳ 0.107</li>
+            </ul>
+            <p>Multiply each line's power by its weights and add the contributions to each channel. A gives one unit of blue at 450 nm and one unit each of red and green at 550 nm. B gives one unit each of green and blue at 500 nm and one unit of red at 650 nm.</p>
+            <p>For relative Y, A gives 1 × 0.038 + 2 × 0.9949501 = 2.0279002. B gives 2 × 0.323 + 1 × 0.107 = 0.753. The power units set the scale of Y. Even the midpoint, 1.39045, misses each target by about 0.63745. Move the answer closer to either target and the other error grows.</p>
+            <p class="trial">Four unmodified ȳ values from <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE (2019), CIE 1931 2° standard observer, Table 6</a>. <a href="https://doi.org/10.25039/CIE.DS.xvudnb9b">DOI 10.25039/CIE.DS.xvudnb9b</a>. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="chapter" id="film">
+        <h2>What film does with red</h2>
+        <div class="copy">
+          <p>Follow the same red reflection onto a colour negative. Light passes through a stack of sensitive layers. During development, the red-sensitive layers form cyan dye. More cyan density means less red light passes through that part of the negative when it is printed or scanned. <a href="https://www.kodak.com/content/products-brochures/Film/Exploring-the-Color-Image.pdf#page=45">Kodak describes the three dye records</a> in <cite>Exploring the Color Image</cite>, p. 40.</p>
+          <p>There are two different spectral questions here. Which wavelengths exposed the stock? Which wavelengths get through the developed dyes? <a href="https://www.kodak.com/content/products-brochures/Film/VISION3_5219_7219_Technical-data.pdf#page=4">Kodak’s VISION3 500T data sheet</a> plots the sensitivity and dye-density curves side by side. The dye curves overlap. A scanner’s red reading can therefore depend on several dyes.</p>
+          <details class="maths">
+            <summary>Read a stop on the negative</summary>
+            <p>On <a href="https://www.kodak.com/content/products-brochures/Film/VISION3_5219_7219_Technical-data.pdf#page=3">Kodak’s characteristic curves</a>, go right by log₁₀(2) ≈ 0.301 for a one-stop increase in exposure. Read the change in density vertically. The same step can give a different density change on a steep part of the curve and near a shoulder.</p>
+            <p>Try tracing the red and green curves from different starting exposures. Even if you double both exposures, their densities need not change by equal amounts.</p>
+          </details>
+          <p>The useful analogy for us is the order of events. Film builds its own selective records and develops them before the scan. We want to try shaping the camera’s own records before its colour conversion too. <strong>Record Mix is our design choice.</strong> It does not simulate the chemistry of 5219 or recover a spectrum from three densities.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="debayer">
+        <h2>What if we debayer it ourselves?</h2>
+        <div class="copy">
+          <p>In a <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=1">Bayer mosaic</a> each site samples just one of three channels. A debayer estimates the other two. If we control that step, we can choose how to fill in the missing samples and where to take our RGB values. We could feed the reconstructed channels straight into formation, before fitting them to a standard observer. If a decoder already exposes that intermediate RGB, we can test the idea with its debayer first.</p>
+          <h3>One missing green sample</h3>
+          <p>At the centre of this synthetic crop the sensor measured red. The four nearest greens average 0.30. A bilinear debayer assigns that value to the missing green. <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=2">Malvar, He and Cutler</a> also use the detail measured in red, adding half the difference between the centre red and the average of the four reds two sites away.</p>
+          <figure class="mosaic" aria-labelledby="cfa-title">
+            <figcaption id="cfa-title">Estimating green at a red site</figcaption>
+            <div class="cfa-study">
+              <div class="cfa" aria-hidden="true">
+                <span>R</span><span>G</span><b>0.20</b><span>G</span><span>R</span>
+                <span>G</span><span>B</span><i>0.20</i><span>B</span><span>G</span>
+                <b>0.20</b><i>0.30</i><b id="red-site">0.60</b><i>0.30</i><b>0.20</b>
+                <span>G</span><span>B</span><i>0.40</i><span>B</span><span>G</span>
+                <span>R</span><span>G</span><b>0.20</b><span>G</span><span>R</span>
+              </div>
+              <div>
+                <dl>
+                  <dt>Bilinear green</dt><dd>0.30</dd>
+                  <dt>Gradient-corrected green</dt><dd id="estimate" aria-live="polite">0.50</dd>
+                </dl>
+                <div class="red-control" hidden>
+                  <label for="centre">Centre red</label>
+                  <output for="centre" id="centre-value">0.60</output>
+                  <input id="centre" type="range" min="0" max="1" value=".60" step=".02">
+                </div>
+              </div>
+            </div>
+            <p class="equation" id="green-math">0.30 + ½ × (0.60 − 0.20) = 0.50</p>
+          </figure>
+          <p>At 0.60 red, the estimates differ by 0.20. If a white glint caused the spike, that extra green might bring back detail. If a tiny red LED caused it, the same correction might invent a green signal. We need a reference to tell which happened.</p>
+          <details class="maths">
+            <summary>Check the Bayer calculation</summary>
+            <p>In this 5 × 5 patch only nine sites enter the estimate. The four adjacent green samples are 0.20, 0.30, 0.30 and 0.40. The red samples two steps north, south, east and west are each 0.20. All are linear values in the same relative units. See <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=1">equations 1–3 and section 3.2</a> for this particular filter and its gain of ½.</p>
+          </details>
+          <h3>Can you still count the bulbs?</h3>
+          <p>Start with a render where we know all three values at every pixel. Keep only one channel per site in a repeating RGGB pattern, then reconstruct the missing two. The right side uses the <a href="https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf#page=3">full set of Malvar, He and Cutler filters</a>. Both sides go through Pictureformer after reconstruction.</p>
+          <figure class="study" data-study="leds" id="leds" data-ev="0" data-left="Bilinear" data-right="Malvar et al." data-option="Show the original render on the left" data-other="Original">
+            <figcaption><strong>The Junk Shop.</strong> Wipe through the glowing dots and the thin metal frame. Check each apparent edge against the original. This enlarged crop simulates sampling a render. A real RAW capture adds optics, sensor noise and different filter sensitivities. <a data-pair="base-pf" href="index.html?wipe=base-pf#shop">Compare Mix Off and Pictureformer on the original render</a></figcaption>
+          </figure>
+          <p>This is a spatial error we can investigate by changing the debayer. The <a href="#spectra">two spectra above</a> show a separate limit. Illuminate a uniform field with either spectrum and this ideal, noise-free camera would record the same mosaic. Every neighbourhood would agree. No interpolation can tell them apart.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="formation">
+        <h2>Follow one red pixel</h2>
+        <div class="copy">
+          <p>Start with linear RGB <strong>(4, 0, 0)</strong>. Use Direct, Base contrast, zero exposure adjustment, Record Mix 0.14 and Flight 0.35. These are relative inputs. The following numbers come from <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/model.py">our Study 01 equations</a>.</p>
+          <h3>How much should the channels mix?</h3>
+          <p>One extra stop doubles all three inputs. We use the root mean square of their positive parts to measure signal strength. Here that gives √(16/3) ≈ 2.309. It is a control for the look. It has no calibration in joules or in candelas per square metre.</p>
+          <p>The stronger the signal, the more each channel can contribute to the others. <strong>Record Mix</strong> sets the overall strength. <strong>Flight</strong> gives green more or less of the red contribution relative to blue. Our red becomes <strong>(3.674, 0.229, 0.141)</strong>. For a neutral input all three differences vanish, so the mix leaves grey alone.</p>
+          <details class="maths">
+            <summary>Calculate the mix for red 4</summary>
+            <p>Call the positive RMS value D. We chose the constant 4 to put the halfway point of h at D = 4. The fraction approaches one gradually, so no switch turns the mix on at a threshold.</p>
+            <div class="equation">
+              <p>h = D / (D + 4) ≈ 0.3660</p>
+              <p>a = 0.14 × (0.25 + 2.25h) / (1 + 1.6 × 0.14h) ≈ 0.1389</p>
+              <p>f = 0.68 × 0.35 = 0.238</p>
+            </div>
+            <p>For this input the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md#the-pointwise-operator">three simultaneous equations</a> simplify to</p>
+            <div class="equation">
+              <p>R′ = 4 − 4a(2 − f) / 3</p>
+              <p>G′ = 4a(1 + f) / 3</p>
+              <p>B′ = 4a(1 − f) / 3</p>
+            </div>
+            <p>With Flight at zero, G′ and B′ would be equal. With Flight at 0.35 the three outputs sum to about 4.044. Equal channels stay equal. The RGB sum can change.</p>
+          </details>
+          <h3>Why let green go negative?</h3>
+          <p>Change the experiment. Express an AWG4 red of (4, 0, 0) in linear Rec.2020. Green becomes −0.234. That sign describes a coordinate in the new basis. A perfect inverse matrix gets us back to red 4. Clamp negative green to zero on the way and the final Pictureformer green code jumps from <strong>0.4647 to 0.6065</strong> after the return to AWG4.</p>
+          <p>This <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md#camera-round-trip">round trip</a> separates two problems. A camera fit can miss a colour target even if the matrix is invertible. Clipping can destroy a distinction even if the matrix is exact.</p>
+          <figure class="study" data-study="eyepiece" id="eyepiece" data-sample="936 344" data-ev="2" data-left="Clipped" data-right="Signed" data-option="Mark negative input pixels in pink on the left" data-other="Negative mask">
+            <div class="spot" hidden aria-label="Eyepiece sample in sRGB"><span></span><span></span></div>
+            <figcaption><strong>The eyepiece.</strong> Look at the tiny red reflection in this enlarged F65 crop. At pixel (936, 344) in the full frame, blue is −0.127 before exposure. On the left we clamp every negative channel to zero before mixing. The right side keeps the signed values. The two swatches show the displayed 8-bit sRGB values at that pixel. The mask marks all pixels with a negative input. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#light">Compare Mix Off and Pictureformer on the signed frame</a></figcaption>
+          </figure>
+          <details class="maths">
+            <summary>How the toe handles a weak channel</summary>
+            <p>We mix signed values first. Next we recompute positive RMS on the mixture and multiply by 0.32 × Record Mix to get a threshold t. A channel x at or above t passes through. Below t we use <strong>t² / (2t − x)</strong>, with a guard against division by zero. At t = 0.10, inputs −0.10 and 0 give 0.0333 and 0.0500. A zero clamp would make the two identical.</p>
+            <p><a href="https://mastodon.art/@troy_s/117298692379745511">Sobotka raises a continuity question</a> about joining different treatments of a gradient. Our join is only partly smooth. Holding positive t fixed, both sides meet at t with slope 1. The second derivative changes from 2/t to zero. We should look for a visible change of curvature in a slow sweep. This calculation alone cannot predict one.</p>
+          </details>
+          <h3>What reaches the display?</h3>
+          <p>For red 4 the threshold is 0.0953. All three mixed values clear it. We shape each independently towards its own ceiling. The resulting gamma 2.4 codes are <strong>(0.961, 0.465, 0.359)</strong>. Because green now contributes light, the pixel reaches 31.3% of display white.</p>
+          <details class="maths">
+            <summary>Trace the curve and the grey anchor</summary>
+            <p>For each protected channel u and contrast setting c, we compute</p>
+            <div class="equation">
+              <p>k = [u / (u + 0.0011)] × (1 + 0.0011 / 0.18)</p>
+              <p>p = (u / 0.18)<sup>1.42 × c</sup> × k<sup>3.6</sup></p>
+              <p>Linear output = p / (p + 0.41<sup>−2.4</sup> − 1)</p>
+              <p>Code = linear output<sup>1 / 2.4</sup></p>
+            </div>
+            <p>At u = 0.18 both factors in p equal one, so all four contrasts give code 0.41. At large p the fraction tends to one. The k term reduces the lift of black between grid points in our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md#measurements">LogC3 LUT tests</a>, at some cost to shadow separation.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="chapter" id="measurements">
+        <h2>Two stops of red</h2>
+        <div class="copy">
+          <p>We tested three linear Rec.709 samples at 0 EV. Grey is (0.18, 0.18, 0.18). Red starts at (4, 0, 0) and rises two stops to (16, 0, 0). See the colour and percentage of white luminance for each view at its defaults.</p>
+          <table class="measurements" aria-label="Luminance as a percentage of display white" aria-describedby="method">
+            <thead><tr><th scope="col">View</th><th scope="col">Grey</th><th scope="col">Red 4</th><th scope="col">Red 16</th></tr></thead>
+            <tbody>
+              <tr data-view="pf"><th scope="row">Pictureformer</th><td data-code="0.41 0.41 0.41"><span>11.8%</span></td><td data-code="0.96056 0.46469 0.35943"><span>31.3%</span></td><td data-code="0.99371 0.87487 0.79111"><span>76.9%</span></td></tr>
+              <tr data-view="base"><th scope="row">Pictureformer (Mix Off)</th><td data-code="0.41 0.41 0.41"><span>11.8%</span></td><td data-code="0.96479 0 0"><span>19.5%</span></td><td data-code="0.99482 0 0"><span>21.0%</span></td></tr>
+              <tr data-view="aces"><th scope="row">ACES 2.0</th><td data-code="0.38312 0.38312 0.38312"><span>10.0%</span></td><td data-code="1 0.46875 0.38296"><span>33.6%</span></td><td data-code="1 0.74167 0.68765"><span>59.1%</span></td></tr>
+              <tr data-view="agx"><th scope="row">AgX Base</th><td data-code="0.48941 0.48941 0.48944"><span>18.0%</span></td><td data-code="0.99847 0.60342 0.55304"><span>44.2%</span></td><td data-code="1 0.81625 0.7895"><span>69.3%</span></td></tr>
+              <tr data-view="tcam"><th scope="row">T-CAM v3 port</th><td data-code="0.4169 0.4169 0.4169"><span>12.2%</span></td><td data-code="1 0.37486 0.37444"><span>28.7%</span></td><td data-code="1 0.66323 0.66316"><span>50.6%</span></td></tr>
+              <tr data-view="reveal"><th scope="row">REVEAL v1</th><td data-code="0.40004 0.40004 0.40004"><span>11.1%</span></td><td data-code="1 0.35891 0.26018"><span>27.7%</span></td><td data-code="1 0.61207 0.51866"><span>44.8%</span></td></tr>
+              <tr data-view="k1s1"><th scope="row">K1S1</th><td data-code="0.39847 0.39847 0.39847"><span>11.0%</span></td><td data-code="1 0.34206 0.22485"><span>26.9%</span></td><td data-code="1 0.64904 0.47299"><span>47.8%</span></td></tr>
+              <tr data-view="spektrafilm"><th scope="row">spektrafilm 500T / 2383</th><td data-code="0.477464 0.480307 0.480869"><span>17.2%</span></td><td data-code="0.840636 0.432792 0.223254"><span>23.8%</span></td><td data-code="0.934527 0.724301 0.553498"><span>52.8%</span></td></tr>
+            </tbody>
+          </table>
+          <p class="note" id="method">SDR, D65. We linearised each gamma 2.4 output and calculated Y with Rec.709 weights. We kept each view’s own grey placement. The patches use sRGB for your browser. See the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/tests/why.cjs">measurement code</a> and <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/comparisons.md">reference versions</a>.</p>
+          <p>AgX gives the brighter result at red 4. Two stops later, Pictureformer is brighter. One still would miss that reversal. Neither measurement tells you whether the paint looks convincing.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="renderers">
+        <h2>How highlights change colour</h2>
+        <div class="copy">
+          <h3>ACES 2.0</h3>
+          <p>The <a href="https://docs.acescentral.com/system-components/output-transforms/">ACES 2 rendering transform</a> describes a colour using lightness, colourfulness and hue. It maps lightness and adjusts colourfulness separately, aiming to retain hue as it adapts to a display. Our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/extract_aces.py">browser port</a> uses the 100-nit Rec.709 view. Pictureformer lets hue move as the three channels approach their limits. We are testing whether that movement helps convey a change in illumination on one SDR display.</p>
+          <figure class="study" data-study="backlight" id="backlight" data-ev="1" data-left="ACES 2.0" data-right="Pictureformer">
+            <figcaption><strong>Salvage.</strong> Move the split across the metal arm and the light behind it. Try −1 and +3 EV. Which edges can you still follow through the haze? Each view keeps its own middle grey. <a data-pair="aces-pf" href="index.html?wipe=aces-pf&amp;ev=1#machine">Full frame</a></figcaption>
+          </figure>
+          <h3>OpenDRT</h3>
+          <p><a href="https://github.com/jedypod/open-display-transform/blob/d6e81ea69be2bea68ad93fc08bf4b711d1460395/display-transforms/opendrt/OpenDRT.dctl#L962-L1174">Jed Smith’s OpenDRT 1.1.0</a> also uses an RGB magnitude. After converting to P3-D65 and preparing the channels, it divides them by their magnitude. It can shape tone and adjust the colour ratios for purity and hue before recombining them.</p>
+          <p>In Pictureformer the magnitude controls mixing. Each mixed channel then takes its own curve. Contrast and colour are closely coupled, so recheck saturated lights after changing contrast. We compared OpenDRT’s published code here. It has no button in the playground.</p>
+          <h3>T-CAM v3</h3>
+          <p><a href="https://www.filmlight.ltd.uk/workflow/truelight.php">FilmLight’s workflow</a> lets a colourist keep a scene-referred grade and choose a rendering for the viewing conditions. The <a href="https://github.com/RolandVyens/AIO-OCIO/tree/792d6a55432531c6946a9d6aea5afdeb7f8bf040/TCAMv3">OCIO port used here</a> takes the signal through E-Gamut 2 and T-Log into a display table. Pictureformer Direct makes the supplied channel basis part of the look.</p>
+          <p>For red 4, the port gives nearly equal green and blue codes, about 0.375 each. Pictureformer gives 0.465 green and 0.359 blue, producing a warmer tint. We have yet to check native Baselight.</p>
+          <p class="trial"><a href="index.html?wipe=pf-aces#machine">Compare ACES and Pictureformer in Salvage</a></p>
+          <h3 id="spektrafilm">What would the print see?</h3>
+          <p>Watch the warm lamp and the shine on the forehead in <a href="index.html?wipe=pf-spektrafilm#light">Lamplight</a>. At the same exposure, spektrafilm places our grey patch at 17.2% of display white and Pictureformer at 11.8%. Pictureformer is brighter on both red patches. At red 16 it reaches 76.9% of display white, compared with 52.8% for the print. Matching the greys alone tells you little about how a bright red reflection will look.</p>
+          <p><a href="https://github.com/andreavolpato/spektrafilm">Andrea Volpato’s spektrafilm</a> asks what light would get through a developed negative to expose a second stock. Its <a href="https://github.com/andreavolpato/spektrafilm/blob/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm/utils/spectral_upsampling.py#L336-L411">spectral model</a> estimates the exposure of each film layer from RGB and the stock’s sensitivity. When cyan dye builds up, it changes the spectrum reaching the print. The <a href="#spectral-example">two spectra above</a> show why the camera’s three numbers cannot identify the original light uniquely.</p>
+          <p>We used the project’s <a href="https://github.com/andreavolpato/spektrafilm/tree/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm_lut_creator">LUT Creator</a> with Kodak VISION3 500T negative and Kodak 2383 print. Its <a href="https://github.com/andreavolpato/spektrafilm/blob/3bb2c2d2801ff68b92019cf1dbcbb133d60832bc/src/spektrafilm/runtime/params_builder.py#L99-L144">LUT mode</a> gives the same answer for a pixel regardless of its neighbours. You can compare tone and colour here. Grain and halation require the full simulation.</p>
+          <p class="trial"><a href="index.html?wipe=aces-spektrafilm&amp;ev=2#light">Wipe ACES against the print at +2 EV</a></p>
+          <h3>AgX, REVEAL and K1S1</h3>
+          <p><a href="https://github.com/blender/blender/blob/v5.2.1/release/datafiles/colormanagement/config.ocio#L338-L348">Blender’s AgX Base</a> and Pictureformer share an interest in how saturated colours approach white. Blender uses a fixed E-Gamut conversion, a logarithmic encoding and a formation table. Our mix varies with the signal, and the colourist can adjust it directly.</p>
+          <p>The <a href="https://www.arri.com/en/learn/camera-systems/image-science/log-c">ARRI display LUTs</a> each expect a particular camera encoding. We feed LogC4 to REVEAL and LogC3 at EI800 to K1S1 Classic 709. These <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/references.py">pinned tables</a> compare the display step only. Neither one debayers a frame. Watch skin and bright reflections together when moving away from a familiar camera rendering.</p>
+          <p>These additional measurements use separately obtained tables. For a live comparison, supply the matching files when making a local build. The standard viewer offers ACES and spektrafilm.</p>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <h2>What skin can lose</h2>
+        <div class="copy">
+          <p>Put the same RGB value on a lamp, a cheek and a wisp of smoke. The default transform gives you the same pixel three times. It has no way to tell which thing made that signal. A choice that helps the lamp can erase the colour of the cheek or make the smoke look solid.</p>
+          <figure class="study" data-study="portrait" id="portrait" data-ev="2" data-left="Mix Off" data-right="Pictureformer">
+            <figcaption><strong>Lamplight.</strong> Sweep from the bright forehead to the warm lampshade in this Sony F65 plate. Raise exposure a stop at a time. Watch when the light stops looking like a reflection on skin. <a data-pair="base-pf" href="index.html?wipe=base-pf&amp;ev=2#light">Full frame</a></figcaption>
+          </figure>
+          <p>Open the full frame and back off Record Mix. If the face regains its shape and the light still reads clearly, the default was too strong for that shot.</p>
+          <p>The optional <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/playground.html">Local mix experiment</a> compares a pixel’s log signal strength with the average over a 49 × 49 neighbourhood, cropped at the image edges. Watch for bright rims along edges. It lives in the browser only. The DCTL, Nuke and Fusion nodes and four exported LUTs use the pointwise model.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="raw-test">
+        <h2>How we’d test a RAW path</h2>
+        <div class="copy">
+          <h3>The conjecture</h3>
+          <p>In a <a href="https://mastodon.art/@troy_s/117298558191090364">discussion of Spektrafilm</a>, Troy Sobotka wrote, <q>The formed picture will always be more cognitively spatially sound if colourimetry is skipped.</q> He was talking about feeding sensor records into that particular system. <strong>Our narrower question</strong> is whether using camera-native RGB in Pictureformer helps a viewer follow the curve of a saturated surface as a reflection moves across it.</p>
+          <p>The <a href="#spektrafilm">500T comparison</a> starts from a known RGB colour space, after any camera fit. In our <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md#test-the-spektrafilm-conjecture">ARRIRAW developer</a>, choose <strong>Dye print</strong>, hold <strong>Native</strong> for a wipe and switch to <strong>Fit</strong>. That changes the input to the same synthetic dyes. <strong>Fit + inverse</strong> checks whether the matrix round trip restores the original result. To test Troy’s specific prediction we would need a way to map the sensor records to film exposures and run both branches through the same spektrafilm development and print stages.</p>
+          <h3>The proposed pipeline</h3>
+          <p>Start with a documented, accessible RAW mosaic. For a first bench test, <a href="https://www.libraw.org/">LibRaw</a> can supply the pixel values and filter layout from a supported still camera. That would let us test the method without assuming access to ARRI’s intermediate data.</p>
+          <p>Linearise the codes as required by the format. Apply the camera’s <a href="https://docs.darktable.org/usermanual/5.6/en/module-reference/processing-modules/raw-black-white-point/">black levels and white limits</a> in the correct units, flag saturated sites and keep signed residuals. Record gain, exposure, filter layout and the white-balance multipliers. Keep an untouched copy of the mosaic.</p>
+          <p>Reconstruct floating-point native RGB, retain the clipping mask, balance a neutral and normalise the grey reference to 0.18. Feed those prepared channels to <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/src/model.py">Sensor Linear</a> with Direct. Keep a second, characterised path for colour matching and interchange. The nodes accept prepared RGB. Our separate <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md">ALEXA 35 developer</a> can now take a packed 13-bit ARRIRAW frame through reconstruction and formation. Its <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/arriraw/README.md#how-close-is-the-fit">Resolve comparison</a> measures agreement with a decode. The viewing test below remains open.</p>
+          <h3>Change one thing at a time</h3>
+          <ol class="protocol">
+            <li><strong>Test the fit.</strong> From one reconstruction make three branches. Form the native RGB directly, form after a measured camera matrix, then try the matrix followed by its inverse before formation. Use a known invertible matrix with no clamps. The first and third should agree within floating-point error. Investigate any mismatch before judging the pictures.</li>
+            <li><strong>Test the debayer.</strong> Repeat those branches with a second reconstruction of the very same mosaic. Lock gains, crop, exposure, neutral and display. Disable automatic looks, sharpening and highlight repair. If a decoder cannot expose equivalent stages, keep its finished output as a separate reference.</li>
+            <li><strong>Test the picture.</strong> Shoot moving reflections, skin behind a veil and fine coloured edges under tungsten and a narrow-band LED. Randomise the labels. Ask viewers to track the reflection and mark where the veil separates from the face. Also check false colour and frame-to-frame flicker. Keep the colour check separate from this viewing test.</li>
+            <li><strong>Check the camera fit.</strong> Reserve swatches that were excluded from fitting. Under each lamp, measure their spectra and that of a diffuse white reference. Compute <a href="https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer">CIE 1931 2° XYZ</a> with that white at Y = 1. Compare the fitted values in the same XYZ scale before the creative curve. Report the root mean square error for X, Y and Z separately. Native RGB alone has no XYZ reference.</li>
+          </ol>
+          <p><strong>What would change our minds?</strong> If the fitted branch preserves the shape as well or better across shots, the proposed advantage of skipping the fit has failed that test. If the improvement follows the debayer in both branches, credit the reconstruction. Neither result would show that we recovered the original spectrum.</p>
+          <p class="trial"><a href="#experiment">Return to the red enamel</a> or <a href="index.html?wipe=base-pf&amp;ev=2#light">try Lamplight at +2 EV</a>. Both are ways to judge the look. The paired RAW trial remains open.</p>
+        </div>
+      </section>
+      <section class="chapter" id="sources">
+        <h2>Image sources</h2>
+        <div class="copy">
+          <p>The five wipes use scene-linear crops of the <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/plates.md#credits-permissions-and-changes">playground EXRs</a>. We render the pixels again at each exposure. The two enlarged details show individual pixels. The Pictureformer views use Base contrast, Direct and no Local mix.</p>
+          <p class="trial">Lamplight, the eyepiece and Salvage are from <a href="https://mango.blender.org/">Tears of Steel</a>, © Blender Foundation 2012, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The Junk Shop by Alex Treviño, concept by Anaïs Maamar, is a <a href="https://download.blender.org/archive/gallery/blender-splash-screens/blender-2-81/">CC BY Blender scene</a>. <a href="https://polyhaven.com/a/shanghai_bund">Shanghai Bund</a> by Greg Zaal is from Poly Haven, <a href="https://polyhaven.com/license">CC0</a>.</p>
+        </div>
+      </section>
+    </article>
+  </main>
+  <footer class="footer">
+    <a href="index.html">Return to the playground</a>
+    <a href="#sources">Image credits</a>
+    <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/README.md">Study 01 equations</a>
+    <a href="https://github.com/best-day-ever/bde-pictureformer-public/blob/dev/research/comparisons.md">Reference versions and tests</a>
+  </footer>
+</div>
+<script>
+'use strict';
+const linearSource = {"0": 0, "1": 2, "2": 3, "3": 4, "4": 1};
+function pf(r,g,b,pf_ev,pf_slope,pf_cross,pf_bend,pf_source=0,pf_basis=0,pf_view=0) {
+    const v0_r = ((pf_source==5)?((r<=0.149658137916)?((r-0.092809356996)/5.367654795273):((Math.pow(10,Math.min(8,((r-0.385536998692)/0.247189638319)))-0.052272275025)/5.555555555556)):((pf_source==6)?((r<=0)?((r-0.158956336522)/8.803033210332):((Math.pow(2,Math.min(34,((r+0.295908392683)/0.064795419634)))-64)/2231.82630906769)):r));
+    const v0_g = ((pf_source==5)?((g<=0.149658137916)?((g-0.092809356996)/5.367654795273):((Math.pow(10,Math.min(8,((g-0.385536998692)/0.247189638319)))-0.052272275025)/5.555555555556)):((pf_source==6)?((g<=0)?((g-0.158956336522)/8.803033210332):((Math.pow(2,Math.min(34,((g+0.295908392683)/0.064795419634)))-64)/2231.82630906769)):g));
+    const v0_b = ((pf_source==5)?((b<=0.149658137916)?((b-0.092809356996)/5.367654795273):((Math.pow(10,Math.min(8,((b-0.385536998692)/0.247189638319)))-0.052272275025)/5.555555555556)):((pf_source==6)?((b<=0)?((b-0.158956336522)/8.803033210332):((Math.pow(2,Math.min(34,((b+0.295908392683)/0.064795419634)))-64)/2231.82630906769)):b));
+    const v1_origin = ((pf_source==5)?2:((pf_source==6)?3:((pf_source==1)?4:Math.max(0,(pf_source-1)))));
+    const v1_r = ((pf_basis==4)?((v1_origin==3)?((v0_g+(1.1194690598*(v0_r-v0_g)))+((-0.0642734269)*(v0_b-v0_g))):((v1_origin==2)?((v0_g+(0.9906881186*(v0_r-v0_g)))+((-0.0832277747)*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.6274038959*(v0_r-v0_g)))+(0.0433130657*(v0_b-v0_g))):v0_r))):((pf_basis==3)?((v1_origin==4)?((v0_g+(0.895474966*(v0_r-v0_g)))+(0.0609104751*(v0_b-v0_g))):((v1_origin==2)?((v0_g+(0.8892557469*(v0_r-v0_g)))+((-0.0181538992)*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.5658365405*(v0_r-v0_g)))+(0.0938324608*(v0_b-v0_g))):v0_r))):((pf_basis==2)?((v1_origin==4)?((v0_g+(1.0127979533*(v0_r-v0_g)))+(0.0612466218*(v0_b-v0_g))):((v1_origin==3)?((v0_g+(1.1382212051*(v0_r-v0_g)))+(0.0067185907*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.6313210225*(v0_r-v0_g)))+(0.0978782502*(v0_b-v0_g))):v0_r))):((pf_basis==1)?((v1_origin==4)?((v0_g+(1.6604910021*(v0_r-v0_g)))+((-0.0728498633)*(v0_b-v0_g))):((v1_origin==3)?((v0_g+(1.8931234427*(v0_r-v0_g)))+((-0.112241939)*(v0_b-v0_g))):((v1_origin==2)?((v0_g+(1.6175234363*(v0_r-v0_g)))+((-0.0802368141)*(v0_b-v0_g))):v0_r))):v0_r))));
+    const v1_g = ((pf_basis==4)?((v1_origin==3)?((v0_g+((-0.058484457)*(v0_r-v0_g)))+((-0.1182504765)*(v0_b-v0_g))):((v1_origin==2)?((v0_g+(0.0466322344*(v0_r-v0_g)))+((-0.2341590862)*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.0690972894*(v0_r-v0_g)))+(0.0113623156*(v0_b-v0_g))):v0_g))):((pf_basis==3)?((v1_origin==4)?((v0_g+(0.044505662*(v0_r-v0_g)))+(0.10092727*(v0_b-v0_g))):((v1_origin==2)?((v0_g+(0.0840832627*(v0_r-v0_g)))+((-0.0934752193)*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.0886256369*(v0_r-v0_g)))+(0.1020275213*(v0_b-v0_g))):v0_g))):((pf_basis==2)?((v1_origin==4)?((v0_g+((-0.0407221889)*(v0_r-v0_g)))+(0.181040405*(v0_b-v0_g))):((v1_origin==3)?((v0_g+((-0.0955851028)*(v0_r-v0_g)))+(0.0873565815*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.0368199337*(v0_r-v0_g)))+(0.1701431002*(v0_b-v0_g))):v0_g))):((pf_basis==1)?((v1_origin==4)?((v0_g+((-0.1245504745)*(v0_r-v0_g)))+((-0.0083494226)*(v0_b-v0_g))):((v1_origin==3)?((v0_g+((-0.2057003583)*(v0_r-v0_g)))+((-0.1345571311)*(v0_b-v0_g))):((v1_origin==2)?((v0_g+((-0.0705727409)*(v0_r-v0_g)))+((-0.2640403214)*(v0_b-v0_g))):v0_g))):v0_g))));
+    const v1_b = ((pf_basis==4)?((v1_origin==3)?((v0_g+(0.0015474452*(v0_r-v0_g)))+(1.0295878836*(v0_b-v0_g))):((v1_origin==2)?((v0_g+(0.0014035887*(v0_r-v0_g)))+(1.0931984151*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.0163914389*(v0_r-v0_g)))+(0.8955952532*(v0_b-v0_g))):v0_b))):((pf_basis==3)?((v1_origin==4)?((v0_g+(0.0*(v0_r-v0_g)))+(0.9742229528*(v0_b-v0_g))):((v1_origin==2)?((v0_g+(0.0025694496*(v0_r-v0_g)))+(1.0589830582*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.0177500401*(v0_r-v0_g)))+(0.8728023391*(v0_b-v0_g))):v0_b))):((pf_basis==2)?((v1_origin==4)?((v0_g+((-0.0048243323)*(v0_r-v0_g)))+(0.9303350663*(v0_b-v0_g))):((v1_origin==3)?((v0_g+((-0.0083175125)*(v0_r-v0_g)))+(0.9493633971*(v0_b-v0_g))):((v1_origin==1)?((v0_g+(0.0173697319*(v0_r-v0_g)))+(0.8338410832*(v0_b-v0_g))):v0_b))):((pf_basis==1)?((v1_origin==4)?((v0_g+((-0.0181507634)*(v0_r-v0_g)))+(1.1187296614*(v0_b-v0_g))):((v1_origin==3)?((v0_g+((-0.0127057429)*(v0_r-v0_g)))+(1.1648906187*(v0_b-v0_g))):((v1_origin==2)?((v0_g+((-0.021101728)*(v0_r-v0_g)))+(1.2480556033*(v0_b-v0_g))):v0_b))):v0_b))));
+    const v2_gain = Math.pow(2.0,pf_ev);
+    const v2_r = (v1_r*v2_gain);
+    const v2_g = (v1_g*v2_gain);
+    const v2_b = (v1_b*v2_gain);
+    const v3_drive = Math.sqrt((((Math.pow(Math.max(0,v2_r),2)+Math.pow(Math.max(0,v2_g),2))+Math.pow(Math.max(0,v2_b),2))/3));
+    const v3_hot = (v3_drive/(v3_drive+4));
+    const v3_amount = ((pf_cross*(0.25+(2.25*v3_hot)))/(1+((1.6*pf_cross)*v3_hot)));
+    const v3_flight = (0.68*pf_bend);
+    const v3_r = ((pf_view==1)?((v2_r<(-1e-06))?1:0):(v2_r+((v3_amount*((v2_g-v2_r)+((v2_b-v2_r)*(1-v3_flight))))/3)));
+    const v3_g = ((pf_view==1)?((v2_g<(-1e-06))?1:0):(v2_g+(((v3_amount*((v2_r-v2_g)+(v2_b-v2_g)))*(1+v3_flight))/3)));
+    const v3_b = ((pf_view==1)?((v2_b<(-1e-06))?1:0):(v2_b+((v3_amount*((v2_g-v2_b)+((v2_r-v2_b)*(1-v3_flight))))/3)));
+    const v4_drive = Math.sqrt((((Math.pow(Math.max(0,v3_r),2)+Math.pow(Math.max(0,v3_g),2))+Math.pow(Math.max(0,v3_b),2))/3));
+    const v4_toe = ((v4_drive*pf_cross)*0.32);
+    const v4_r = ((pf_view==1)?v3_r:((pf_view==2)?((v3_r<v4_toe)?1:0):((v3_r>=v4_toe)?v3_r:((v4_toe*v4_toe)/Math.max(1e-20,((2*v4_toe)-v3_r))))));
+    const v4_g = ((pf_view==1)?v3_g:((pf_view==2)?((v3_g<v4_toe)?1:0):((v3_g>=v4_toe)?v3_g:((v4_toe*v4_toe)/Math.max(1e-20,((2*v4_toe)-v3_g))))));
+    const v4_b = ((pf_view==1)?v3_b:((pf_view==2)?((v3_b<v4_toe)?1:0):((v3_b>=v4_toe)?v3_b:((v4_toe*v4_toe)/Math.max(1e-20,((2*v4_toe)-v3_b))))));
+    const v5_pr = (Math.pow((Math.max(v4_r,0)/0.18),(1.42*pf_slope))*Math.pow(((v4_r/(v4_r+0.0011))*(1+(0.0011/0.18))),3.6));
+    const v5_pg = (Math.pow((Math.max(v4_g,0)/0.18),(1.42*pf_slope))*Math.pow(((v4_g/(v4_g+0.0011))*(1+(0.0011/0.18))),3.6));
+    const v5_pb = (Math.pow((Math.max(v4_b,0)/0.18),(1.42*pf_slope))*Math.pow(((v4_b/(v4_b+0.0011))*(1+(0.0011/0.18))),3.6));
+    const v5_r = ((pf_view==0)?Math.pow((v5_pr/(v5_pr+7.498039469804)),(1/2.4)):v4_r);
+    const v5_g = ((pf_view==0)?Math.pow((v5_pg/(v5_pg+7.498039469804)),(1/2.4)):v4_g);
+    const v5_b = ((pf_view==0)?Math.pow((v5_pb/(v5_pb+7.498039469804)),(1/2.4)):v4_b);
+    return [v5_r, v5_g, v5_b];
+}
+const studies = {"skyline": {"plate": "shanghai", "x": 380, "y": 402, "w": 896, "h": 504, "border": 0, "digest": "149dc2028b0962efe11f4187955491fdad951e2a9c86f864524ddc96d47e5389"}, "leds": {"plate": "shop", "x": 1708, "y": 14, "w": 224, "h": 126, "border": 2, "digest": "91ba8be1ddf43c57f7468ec17d3d2ad8a8201de3cd4d4ba292413bc9b2cd4087"}, "eyepiece": {"plate": "light", "x": 850, "y": 280, "w": 224, "h": 126, "border": 0, "digest": "02d11e7519ebf1a48468aad98eaf14a2cc55842fcf494d3f4eefa3dfb4d55b01"}, "backlight": {"plate": "machine", "x": 500, "y": 140, "w": 896, "h": 504, "border": 0, "digest": "dda479bb4abf54d2635924b8ebef5ab4da253b9ffd1f89c546f02c9b5db42848"}, "portrait": {"plate": "light", "x": 736, "y": 120, "w": 896, "h": 504, "border": 0, "digest": "27893935a4ba815072d1f58df211118913f37d5bb96712e428bef328470b6e55"}};
+const acesTables = {"reach":[165.075684,166.790771,168.481445,170.135498,171.759033,173.345947,174.884033,176.373291,177.807617,179.187012,180.511475,181.768799,182.971191,184.112549,185.192871,186.218262,187.182617,188.092041,188.952637,189.764404,190.533447,191.259766,191.955566,192.62085,193.255615,193.878174,194.366455,187.097168,180.407715,174.243164,168.530273,163.232422,158.306885,153.717041,149.432373,145.422363,141.668701,138.140869,134.82666,131.707764,128.771973,126.000977,123.382568,120.904541,118.560791,116.345215,114.239502,112.249756,110.351562,108.557129,106.848145,105.224609,103.686523,102.215576,100.823975,99.4934082,98.2299805,97.0275879,95.880127,94.7875977,93.75,92.767334,91.8273926,90.9362793,90.0878906,89.2822266,88.5192871,87.7929688,87.109375,86.4562988,85.8459473,85.2661133,84.7167969,84.2041016,83.7219238,83.2702637,82.8491211,82.4584961,82.0922852,81.7565918,81.451416,81.1706543,80.9143066,80.6884766,80.4870605,80.3100586,80.1574707,80.0292969,79.9255371,79.8461914,79.7973633,79.7668457,79.7607422,79.7790527,79.8217773,79.8950195,79.9865723,80.1025391,80.2490234,80.4138184,80.6091309,80.8227539,81.0668945,81.3415527,81.640625,81.9641113,82.3181152,82.6965332,83.1054688,83.5449219,84.0148926,84.5153809,85.0524902,85.6201172,86.2182617,86.8530273,87.5244141,88.2324219,88.9831543,89.7705078,90.6066895,91.4794922,92.401123,93.3654785,94.3847656,95.4528809,96.5759277,97.7539062,98.9990234,100.299072,101.66626,103.106689,104.620361,106.207275,107.885742,109.643555,111.499023,113.452148,115.509033,117.675781,119.970703,122.387695,124.945068,127.655029,130.523682,133.569336,136.798096,140.228271,143.884277,141.693115,138.116455,134.735107,131.530762,128.497314,125.622559,122.894287,120.306396,117.84668,115.50293,113.275146,111.157227,109.136963,107.208252,105.377197,103.625488,101.953125,100.360107,98.8342285,97.3815918,95.9899902,94.6655273,93.3959961,92.1813965,91.0217285,89.9169922,88.8549805,87.8417969,86.8774414,85.9558105,85.0708008,84.2285156,83.4228516,82.6599121,81.9274902,81.2316895,80.5664062,79.9316406,79.3334961,78.7597656,78.2226562,77.7038574,77.2216797,76.763916,76.3305664,75.9216309,75.5432129,75.1831055,74.8535156,74.5422363,74.2553711,73.9929199,73.7487793,73.5290527,73.3337402,73.1567383,72.9980469,72.8637695,72.7478027,72.65625,72.5830078,72.5280762,72.4975586,72.4853516,72.4914551,72.5219727,72.5708008,72.6379395,72.7233887,72.833252,72.9675293,73.1140137,73.2849121,73.4802246,73.6938477,73.9318848,74.1882324,74.4689941,74.7741699,75.0976562,75.4516602,75.8239746,76.2207031,76.6479492,77.0996094,77.5756836,78.0761719,78.6071777,79.1687012,79.7546387,80.3771973,81.0302734,81.7138672,82.4279785,83.1787109,83.9660645,84.7900391,85.6506348,86.5539551,87.4938965,88.482666,89.5141602,90.5944824,91.7175293,92.8955078,94.128418,95.4101562,96.7529297,98.1628418,99.6276855,101.159668,102.764893,104.443359,106.201172,108.03833,109.954834,111.968994,114.074707,116.278076,118.591309,121.008301,120.935059,119.940186,118.994141,118.09082,117.236328,116.424561,115.649414,114.916992,114.227295,113.574219,112.957764,112.37793,111.828613,111.322021,110.845947,110.400391,109.991455,109.613037,109.27124,108.953857,108.666992,108.416748,108.190918,107.995605,107.830811,107.69043,107.58667,107.507324,107.452393,107.427979,107.434082,107.4646,107.525635,107.617188,107.733154,107.879639,108.050537,108.251953,108.477783,108.734131,109.020996,109.338379,109.680176,110.05249,110.455322,110.888672,111.352539,111.846924,112.371826,112.927246,113.513184,114.129639,114.782715,115.466309,116.186523,116.937256,117.724609,118.54248,119.403076,120.294189,121.221924,122.192383,123.193359,124.230957,125.311279,126.428223,127.587891,128.778076,130.010986,131.286621,132.598877,133.947754,135.333252,136.761475,138.226318,139.727783,141.259766,142.828369,144.42749,146.063232,147.717285,149.401855,151.104736,152.832031,154.571533,156.323242,158.081055,159.838867,161.590576,163.342285,165.075684,166.790771,168.481445],"cusp":[54.5407639,70.6442413,1.12449467,54.2507095,70.8334579,1.12560725,53.9738235,71.0252914,1.12669861,53.7046204,71.2227478,1.12776887,53.4431038,71.4255371,1.12879443,53.189312,71.6333313,1.12982202,52.9432487,71.8457413,1.1308434,52.7049141,72.0625,1.13181996,52.474308,72.2832718,1.13279808,52.2514343,72.5078735,1.13369966,52.0362778,72.7361374,1.1346339,51.8288078,72.9678192,1.1355145,51.628994,73.2028732,1.13637292,51.4367752,73.4412155,1.13719332,51.252121,73.6828232,1.13798332,51.0749397,73.9276886,1.13881373,50.9051743,74.1759491,1.13957417,50.7427025,74.4276123,1.14027214,50.5874634,74.6829224,1.14099479,50.4393234,74.9420242,1.14164662,50.2981606,75.2052765,1.14232314,50.1638603,75.4729156,1.14289701,50.036274,75.745224,1.14355111,49.9152679,76.0226974,1.1441021,49.8006859,76.3057098,1.14466953,49.6923714,76.5948029,1.14514959,49.5901604,76.8903503,1.14567018,49.4692879,77.2747421,1.14624727,50.1449165,75.2227249,1.14281726,50.8002205,73.3160324,1.13951087,51.4367294,71.540329,1.13645184,52.0557404,69.8832321,1.13348782,52.6585388,68.3338776,1.13069534,53.246273,66.8828888,1.12805617,53.8199425,65.5219269,1.12552989,54.3805237,64.2436523,1.12307644,54.9289246,63.0416298,1.12075639,55.4659195,61.9100342,1.11854506,55.9922943,60.8436966,1.11640334,56.5087738,59.8379822,1.11434567,57.0160255,58.8887405,1.11235583,57.5146255,57.9922256,1.11044085,58.005188,57.1450882,1.10856259,58.4882545,56.3442039,1.10675037,58.9643593,55.5868492,1.10501111,59.4339714,54.8704834,1.10334432,59.897583,54.1927948,1.10174918,60.3555908,53.5516548,1.10012901,60.8084793,52.9451599,1.09855771,61.2565804,52.3715515,1.09699106,61.700325,51.8292465,1.09542882,62.1400833,51.3167915,1.0940609,62.5762215,50.8327484,1.09266734,63.0090714,50.375927,1.09124088,63.4389534,49.9451828,1.0898689,63.8662148,49.5393944,1.08855832,64.2911682,49.1576653,1.0872221,64.7141037,48.7990952,1.08599699,65.1353455,48.462841,1.08471,65.5552063,48.1481705,1.08343315,65.9739532,47.8544273,1.0822022,66.3918457,47.5809097,1.08098137,66.8092194,47.3271065,1.07979155,67.2263718,47.0924454,1.07863283,67.6435318,46.876442,1.07749784,68.060997,46.6787148,1.07626629,68.4790878,46.4987946,1.07520676,68.8980484,46.3363914,1.07401562,69.3181839,46.1911469,1.07297468,69.739769,46.0628433,1.07185149,70.1631317,45.9511566,1.07076561,70.588562,45.8559685,1.06960535,71.0162964,45.7770462,1.06851017,71.4467163,45.7142677,1.0675354,71.8801727,45.6675224,1.06646526,72.3169022,45.6367188,1.06529355,72.7572556,45.6218147,1.06427622,73.2016296,45.6227646,1.06326783,73.6504288,45.6396713,1.06219256,74.1038513,45.672451,1.06116724,74.5624466,45.7212982,1.06021285,75.0265732,45.7862473,1.05915046,75.4965897,45.8674316,1.05809712,75.9730682,45.9650688,1.05706632,76.4563293,46.0793266,1.05597627,76.9469147,46.2104607,1.05509222,77.4453735,46.3587341,1.05399954,77.9521866,46.5244827,1.05288184,78.4679871,46.708046,1.05197597,78.9932938,46.9098129,1.05097055,79.5287933,47.1302147,1.0499872,80.0752411,47.3697968,1.04899883,80.6332321,47.6290283,1.04791212,81.2035904,47.9085121,1.04704142,81.7871857,48.2089386,1.04603207,82.3848877,48.5309715,1.04503798,82.9975815,48.8753853,1.04408562,83.6264343,49.243084,1.04325461,84.2724304,49.6349525,1.04229891,84.9367828,50.0519753,1.04145753,85.6209412,50.495369,1.04069662,86.326088,50.9661942,1.03987765,87.0538788,51.4658546,1.03907299,87.8059769,51.9958305,1.03844082,88.5841751,52.5576477,1.03796053,89.3905716,53.153141,1.04939532,90.2272491,53.7840996,1.07567966,91.0967026,54.4527206,1.1040951,91.5090866,54.7740936,1.11821687,91.157547,54.8457832,1.11494482,90.8064041,54.9358368,1.11190295,90.4554291,55.044445,1.10920811,90.1043777,55.1717529,1.10651124,89.7530289,55.3180313,1.10402822,89.4011536,55.4834785,1.10174918,89.0485382,55.6684608,1.09964907,88.6948624,55.8732491,1.09761584,88.3399811,56.0981903,1.09572184,87.9835739,56.3437309,1.09398055,87.6254349,56.6102982,1.09225941,87.2652969,56.8983803,1.09068882,86.9028854,57.2085457,1.0892024,86.5379944,57.5413094,1.08779228,86.1702576,57.8973885,1.0864867,85.7994766,58.2774124,1.08526313,85.4253082,58.6821823,1.0840354,85.0474854,59.1124458,1.0829891,84.6656799,59.5691986,1.08190215,84.2795563,60.0532799,1.08087432,83.8887939,60.5657387,1.07996953,83.4930115,61.1077194,1.07914436,83.0918884,61.6804428,1.07825661,82.6849976,62.285141,1.07746947,82.2719193,62.9233093,1.07674718,81.852272,63.5963783,1.07604706,81.4255753,64.3060379,1.07543254,80.9913483,65.0540848,1.07483292,80.5490723,65.8424454,1.07430434,80.0982361,66.6731873,1.07379735,79.6382294,67.5486603,1.07333314,79.1685104,68.4712296,1.07293248,78.6883163,69.4436798,1.07253921,78.9106369,67.3363876,1.06943071,79.1318512,65.3757324,1.06657648,79.3514938,63.5475922,1.06387532,79.5692291,61.8397789,1.06138051,79.78479,60.2414551,1.05902731,79.9979935,58.7430382,1.05684805,80.2086792,57.3362122,1.05481386,80.4196625,55.9954643,1.05285478,80.6279373,54.7343063,1.05102444,80.8334503,53.5463066,1.04932141,81.0362473,52.4259529,1.04766417,81.2363281,51.3684425,1.046139,81.4337311,50.3690796,1.04470479,81.62854,49.4237938,1.04333425,81.8207703,48.5290833,1.04202712,82.0105591,47.681469,1.0408752,82.1979218,46.8780518,1.03967297,82.382988,46.1159897,1.03856587,82.5658112,45.3928261,1.03753996,82.7465057,44.7061729,1.03654861,82.9251709,44.0540733,1.03559875,83.1018524,43.4343872,1.03474188,83.27668,42.8455315,1.03386045,83.4497528,42.285778,1.03311074,83.6211472,41.7536392,1.0323751,83.7909546,41.2477074,1.03160167,83.9592667,40.7667427,1.03095901,84.1261749,40.3095818,1.03031063,84.2917709,39.8750458,1.02968264,84.4561539,39.4622154,1.02912629,84.6194,39.0700035,1.02857721,84.781601,38.6977005,1.02802217,84.9428253,38.3444901,1.02758372,85.1032028,38.0095482,1.02713907,85.2627792,37.6921997,1.02669513,85.4216537,37.3917961,1.0263027,85.5799103,37.1077766,1.02589154,85.7376099,36.8394928,1.02556396,85.8948746,36.5865631,1.02524948,86.0517654,36.3483772,1.02490962,86.2083817,36.1245995,1.02464676,86.364769,35.9148026,1.02445459,86.5210495,35.7185326,1.02421772,86.6772919,35.5354385,1.02400005,86.8335571,35.365387,1.023808,86.9899597,35.2079353,1.02368653,87.1465759,35.0627403,1.02353299,87.3034821,34.929718,1.02344346,87.4607773,34.8085289,1.02342427,87.6185455,34.6990814,1.02337313,87.7768707,34.6011391,1.02330279,87.9358444,34.5145111,1.02339876,88.0793839,34.4462471,1.02346265,88.2235794,34.3868752,1.0234946,88.3685303,34.3364296,1.02357769,88.5142746,34.2947311,1.02365446,87.9328079,34.0127869,1.00963795,87.36203,33.7458725,1.00985575,86.8013535,33.4933662,1.01008606,86.2501373,33.25494,1.01034141,85.7078476,33.0298996,1.01054704,85.1739197,32.8180771,1.01077771,84.6478424,32.6191101,1.01099598,84.1291199,32.432354,1.01123321,83.6173096,32.2577286,1.01148915,83.1119385,32.0948639,1.01167655,82.612587,31.9434204,1.0119077,82.1188126,31.803194,1.01212025,81.6303329,31.673954,1.01234531,81.1466751,31.5554848,1.0125581,80.6674728,31.4475574,1.01277089,80.1924362,31.3499928,1.01300883,79.7211609,31.2626934,1.01322186,79.2533569,31.1854591,1.01343489,78.7887039,31.1181927,1.01364815,78.3268127,31.0608082,1.01386762,77.8675232,31.0131168,1.0140748,77.410408,30.9751129,1.0143007,76.9551773,30.9467506,1.01450801,76.5016403,30.9279537,1.01470912,76.0494537,30.9186859,1.01492906,75.5983505,30.9189491,1.0151366,75.1480255,30.9287052,1.01535678,74.6982269,30.9480476,1.01557076,74.2486572,30.9769249,1.0157975,73.7990723,31.015358,1.01599896,73.3491745,31.0635185,1.01622593,72.8987122,31.121376,1.01643395,72.4474335,31.1890297,1.01666725,71.9950027,31.2666416,1.01687551,71.5411758,31.3542175,1.0170964,71.0856628,31.4520416,1.01731741,70.6282043,31.5600834,1.0175575,70.168457,31.6786709,1.01777244,69.7061691,31.8079472,1.01801908,69.2410278,31.9480572,1.01824057,68.7726974,32.0993309,1.01846838,68.300972,32.261879,1.01870263,67.8253555,32.4361115,1.01894975,67.3456879,32.6221733,1.01918423,66.8614807,32.8205223,1.01942539,66.3724747,33.0313568,1.01966631,65.8782501,33.255146,1.01992667,65.3785019,33.4922218,1.0201807,64.8727875,33.7430153,1.02044749,64.360672,34.0079918,1.02070808,63.8417854,34.2876663,1.02096891,63.31567,34.5824623,1.02125525,62.7817764,34.8930511,1.02152276,62.2398033,35.2199326,1.02180946,61.6890717,35.563839,1.0220772,61.1291885,35.925354,1.02238333,60.5595093,36.3052826,1.0226897,59.9795036,36.7043991,1.02298975,59.3885345,37.1235352,1.02330279,58.785965,37.5636292,1.02362883,58.1711121,38.0256271,1.02396166,57.5432358,38.5106125,1.0242945,56.9016647,39.0196152,1.02464676,56.2455711,39.5539055,1.02501214,55.5740891,40.1147728,1.02537787,54.8863106,40.7036171,1.0257566,54.1814079,41.3218803,1.02615488,53.4583511,41.9711609,1.02654707,52.7161484,42.6531754,1.0269717,51.9536438,43.3697929,1.02740967,51.169693,44.1230202,1.02784801,50.3631401,44.9149361,1.02831244,49.539196,45.741272,1.02879035,48.6904411,46.6103668,1.0292815,47.8156013,47.5247231,1.02979898,46.9132652,48.487114,1.03034306,45.9820824,49.5003662,1.03090715,45.0206337,50.5675468,1.03149116,44.0274582,51.6919441,1.03209555,43.0012665,52.8768425,1.03273308,43.2740364,52.7206116,1.03265488,43.5472031,52.5791473,1.03257692,43.8208923,52.4522705,1.03249872,44.0952644,52.3398209,1.03242064,44.37043,52.2416458,1.03234255,44.6465263,52.1575966,1.03226459,44.9237099,52.0875778,1.03218651,45.2021065,52.0315056,1.03210843,45.4818382,51.9892883,1.03203046,45.763073,51.960865,1.03195238,46.0459633,51.9462166,1.03187442,46.3306389,51.9452782,1.03179002,46.6172485,51.9580917,1.03171849,46.9059677,51.9845924,1.03164053,47.1969528,52.024868,1.03156269,47.4903755,52.0789566,1.03147817,47.786377,52.1468697,1.03139389,48.0851555,52.2287254,1.03130937,48.3868942,52.3245773,1.03123152,48.6917572,52.4345741,1.03115368,48.9999428,52.5587959,1.0310694,49.311657,52.6974297,1.030985,49.6271172,52.8506165,1.03090072,49.9465065,53.0185356,1.03081632,50.2700691,53.2013779,1.03073192,50.5980148,53.3993645,1.03064764,50.9306068,53.6127548,1.03055692,51.2680664,53.8417816,1.0304662,51.6107025,54.0867271,1.03036904,51.9587021,54.3479004,1.03028476,52.312439,54.6256409,1.03019404,52.6721649,54.9202576,1.03009045,53.0382156,55.2321625,1.03000617,53.4108582,55.5616989,1.02990258,53.7904968,55.9094009,1.02979898,54.1774521,56.2755775,1.02970195,54.5721283,56.6608505,1.02960491,54.9749069,57.0656319,1.02948833,55.3861923,57.4905014,1.02939141,55.8064461,57.936039,1.02928793,56.2361069,58.4028702,1.02917159,56.6756897,58.8916473,1.02905524,57.1256943,59.4029884,1.02893889,57.5866623,59.9377365,1.02882254,58.0591545,60.4965591,1.02870631,58.5438423,61.0804138,1.02858365,59.0413017,61.6900253,1.0284481,59.5522537,62.3264351,1.02832544,60.0773926,62.9904671,1.02819622,60.6175232,63.6833496,1.02805436,61.1734695,64.406044,1.02791893,61.7460594,65.1596909,1.03032362,62.3362617,65.9456863,1.04229891,62.9450493,66.7651672,1.0543251,63.5734787,67.619606,1.06643748,64.2226334,68.5104141,1.07857597,64.8937607,69.4391327,1.09081233,64.3857651,69.3047333,1.09224474,63.8886795,69.1884003,1.09354246,63.4021645,69.0897293,1.09494567,62.9258232,69.00811,1.09630108,62.4593315,68.9430923,1.09768939,62.0024185,68.8941956,1.09899986,61.5548058,68.8609772,1.10035801,61.1162186,68.8428268,1.10168242,60.686451,68.8394089,1.10303974,60.2594795,68.8506012,1.10439289,59.841198,68.8759003,1.10568976,59.4314232,68.9149323,1.10704195,59.0300369,68.9672852,1.10833752,58.636898,69.0324402,1.10968888,58.2519302,69.1100388,1.11099064,57.8750267,69.19944,1.11225009,57.5061073,69.3002853,1.11353517,57.1451187,69.4120865,1.1148082,56.7920494,69.5343628,1.11606872,56.4468575,69.6666641,1.11731708,56.1095238,69.8085022,1.11854506,55.7800369,69.9593658,1.11975288,55.4584045,70.1189041,1.12094796,55.1446304,70.286499,1.12218416,54.8387451,70.4617691,1.12329972,54.5407639,70.6442413,1.12449467,54.2507095,70.8334579,1.12560725,53.9738235,71.0252914,1.12669861],"hues":[-1.01858521,0.0,0.999435902,1.9988718,2.9983077,3.99774361,4.99717951,5.99661541,6.99605131,7.99548721,8.99492264,9.99435902,10.9937954,11.9932308,12.9926662,13.9921026,14.991539,15.9909744,16.9904099,17.9898453,18.9892826,19.988718,20.9881535,21.9875908,22.9870262,23.9864616,24.9858971,26.2509937,27.2489681,28.2469425,29.2449169,30.2428913,31.2408657,32.2388382,33.2368126,34.234787,35.2327614,36.2307358,37.2287102,38.2266846,39.224659,40.2226334,41.2206078,42.2185822,43.2165565,44.2145309,45.2125053,46.2104797,47.2084541,48.2064247,49.2043991,50.2023735,51.2003479,52.1983223,53.1962967,54.1942711,55.1922455,56.1902199,57.1881943,58.1861687,59.1841431,60.1821175,61.1800919,62.1780663,63.1760406,64.1740112,65.1719894,66.16996,67.1679382,68.1659088,69.163887,70.1618576,71.1598358,72.1578064,73.1557846,74.1537552,75.1517334,76.149704,77.1476822,78.1456528,79.143631,80.1416016,81.1395721,82.1375504,83.1355209,84.1334991,85.1314697,86.1294479,87.1274185,88.1253967,89.1233673,90.1213455,91.1193161,92.1172943,93.1152649,94.1132431,95.1112137,96.1091919,97.1071625,98.1051407,99.1031113,100.101089,101.09906,102.097031,103.095009,104.092979,105.090958,106.088928,106.548752,107.571541,108.59433,109.617119,110.639908,111.662697,112.685493,113.708282,114.731071,115.75386,116.776649,117.799438,118.822227,119.845016,120.867805,121.890594,122.913391,123.93618,124.958969,125.981758,127.004547,128.027328,129.050125,130.072922,131.095703,132.1185,133.141281,134.164078,135.186859,136.209656,137.232437,138.255234,139.278015,140.300812,141.287491,142.27417,143.260849,144.247528,145.234207,146.220886,147.207565,148.207993,149.20842,150.208847,151.209274,152.209702,153.210129,154.210556,155.210983,156.211411,157.211838,158.212265,159.212692,160.21312,161.213547,162.213974,163.214401,164.214828,165.215256,166.215683,167.21611,168.216537,169.216965,170.217392,171.217819,172.218246,173.218674,174.219101,175.219528,176.219955,177.220383,178.22081,179.221237,180.221664,181.222092,182.222519,183.222946,184.223373,185.223801,186.224228,187.224655,188.225082,189.22551,190.225937,191.226364,192.226791,193.126129,194.025482,194.92482,195.824158,196.830383,197.836609,198.842819,199.849045,200.85527,201.861496,202.867706,203.873932,204.880157,205.886383,206.892609,207.898819,208.905045,209.91127,210.917496,211.923706,212.929932,213.936157,214.942383,215.948608,216.954819,217.961044,218.96727,219.973495,220.979721,221.985931,222.992157,223.998383,225.004608,226.010818,227.017044,228.02327,229.029495,230.035721,231.041931,232.048157,233.054382,234.060608,235.066818,236.073044,237.079269,238.085495,239.091721,240.097931,241.104156,242.110382,243.116608,244.122833,245.129044,246.135269,247.141495,248.14772,249.153931,250.160156,251.166382,252.172607,253.178833,254.185043,255.191269,256.197479,257.203705,258.20993,259.216156,260.222382,261.228607,262.234833,263.241058,264.247284,265.253479,266.259705,267.26593,268.272156,269.270721,270.269287,271.267853,272.266418,273.264984,274.26355,275.262115,276.260681,277.249512,278.238342,279.227203,280.216034,281.204865,282.193695,283.182556,284.171387,285.160217,286.149048,287.137909,288.12674,289.11557,290.104401,291.093231,292.082092,293.070923,294.059753,295.048584,296.037445,297.026276,298.015106,299.003937,299.992767,300.981628,301.970459,302.95929,303.94812,304.936981,305.925812,306.914642,307.903473,308.892334,309.881165,310.869995,311.858826,312.847656,313.836517,314.825348,315.814178,316.803009,317.79187,318.780701,319.769531,320.758362,321.747223,322.736053,323.724884,324.713715,325.702545,326.691406,327.680237,328.669067,329.657898,330.646759,331.63559,332.62442,333.628967,334.633514,335.638062,336.642609,337.647186,338.651733,339.656281,340.660828,341.665375,342.68396,343.702545,344.721161,345.739746,346.758331,347.776917,348.795502,349.814087,350.832703,351.851288,352.869873,353.888458,354.907043,355.925629,356.944244,357.96283,358.981415,360.0,360.999451]};
+/*
+Copyright Contributors to the OpenColorIO Project.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+* Redistributions of source code must retain the above copyright
+  notice, this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright
+  notice, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+
+// Linear Rec.709 to ACES 2.0 SDR 100 nits through the Rec.1886 Rec.709 display.
+// Adapted from the OpenColorIO 2.5.2 GLSL processor. Define acesTables from
+// aces-tables.json before calling acesSDR. Tables are sampled as in the shader.
+
+const ACES_PEAK_J = 100;
+const ACES_J_EXPONENT = 1.13705599;
+const ACES_INVERSE_J_EXPONENT = 0.879464149;
+const ACES_CAM_EXPONENT = 0.419999987;
+const ACES_CAM_SCALE = 27.1299992;
+const ACES_DEGREES = 180 / Math.PI;
+const ACES_RADIANS = 0.0174532924;
+
+function acesMix(low, high, weight) {
+  return low + (high - low) * weight;
+}
+
+function acesToneScale(j) {
+  const a = 0.0323680267 * Math.pow(j * 0.00999999978, ACES_INVERSE_J_EXPONENT);
+  const y = Math.pow(ACES_CAM_SCALE * a / (1 - a), 2.380952380952381);
+  const f = 1.04710376 * Math.pow(y / (y + 0.730092137093834), 1.14999998);
+  const yScaled = f * f / (f + 0.0399999991);
+  const adapted = Math.pow(0.793700572103262 * yScaled, 0.42);
+  return ACES_PEAK_J * Math.pow(adapted / (ACES_CAM_SCALE + adapted) * 30.8946857, ACES_J_EXPONENT);
+}
+
+function acesToe(x, limit, k1Input, k2Input) {
+  if (x > limit) return x;
+
+  const k2 = Math.max(k2Input, 0.001);
+  const k1 = Math.sqrt(k1Input * k1Input + k2 * k2);
+  const k3 = (limit + k1) / (limit + k2);
+  const term = k3 * x - k1;
+  return (term + Math.sqrt(term * term + 4 * k2 * k3 * x)) * 0.5;
+}
+
+function acesCompressChroma(j, m, scaledJ, cosHue, sinHue, reachM) {
+  const normalJ = scaledJ / ACES_PEAK_J;
+  const inverseJ = Math.max(0, 1 - normalJ);
+  const cos2 = 2 * cosHue * cosHue - 1;
+  const sin2 = 2 * cosHue * sinHue;
+  const cos3 = cosHue * (4 * cosHue * cosHue - 3);
+  const sin3 = sinHue * (3 - 4 * sinHue * sinHue);
+  const normalM = 77.133051547393805 +
+    11.341321604032515 * cosHue + 16.469863649185896 * cos2 + 7.8842182208776475 * cos3 +
+    14.665187919584513 * sinHue - 6.3725780354404442 * sin2 + 9.1941277054452897 * sin3;
+  const limit = Math.pow(normalJ, ACES_INVERSE_J_EXPONENT) * reachM / normalM;
+  const scaledM = m * Math.pow(scaledJ / j, ACES_INVERSE_J_EXPONENT) / normalM;
+  const adjustedM = limit - acesToe(limit - scaledM, limit - 0.001, inverseJ * 1.29999995,
+    Math.sqrt(normalJ * normalJ + 0.00499999989));
+  return acesToe(adjustedM, limit, normalJ * 2.4000001, inverseJ) * normalM;
+}
+
+function acesIntersectJ(j, m, focusJ, slopeGain) {
+  const scaledM = m / slopeGain;
+  const a = scaledM / focusJ;
+  if (j < focusJ) {
+    const b = 1 - scaledM;
+    return (2 * j) / (b + Math.sqrt(b * b + 4 * a * j));
+  }
+
+  const b = -(1 + scaledM + ACES_PEAK_J * a);
+  const c = ACES_PEAK_J * scaledM + j;
+  return (-2 * c) / (b - Math.sqrt(b * b - 4 * a * c));
+}
+
+function acesGamutBoundary(cuspJ, cuspM, upperGamma, sourceIntersection, cuspIntersection, slope) {
+  const lowerM = cuspIntersection * Math.pow(sourceIntersection / cuspIntersection, 0.877192974) /
+    (cuspJ / cuspM - slope);
+  const upperM = cuspM * (ACES_PEAK_J - cuspIntersection) *
+    Math.pow((ACES_PEAK_J - sourceIntersection) / (ACES_PEAK_J - cuspIntersection), upperGamma) /
+    (slope * cuspM + ACES_PEAK_J - cuspJ);
+
+  // Smooth the join between the upper and lower boundaries near the cusp.
+  const smoothing = 0.119999997 * cuspM;
+  const weight = Math.max(smoothing - Math.abs(lowerM - upperM), 0) / smoothing;
+  return Math.min(lowerM, upperM) - weight * weight * weight * smoothing / 6;
+}
+
+function acesRemapM(m, gamutM, reachM) {
+  const proportion = Math.max(gamutM / reachM, 0.75);
+  const threshold = proportion * gamutM;
+  if (proportion >= 1 || m <= threshold) return m;
+
+  const gamutOffset = gamutM - threshold;
+  const reachOffset = reachM - threshold;
+  const scale = reachOffset / (reachOffset / gamutOffset - 1);
+  const distance = (m - threshold) / scale;
+  return threshold + scale * distance / (1 + distance);
+}
+
+function acesAdapt(component) {
+  const magnitude = Math.pow(Math.abs(component), ACES_CAM_EXPONENT);
+  return Math.sign(component) * magnitude / (ACES_CAM_SCALE + magnitude);
+}
+
+function acesUnadapt(component) {
+  const magnitude = Math.min(Math.abs(component), 0.99000001);
+  return Math.sign(component) * Math.pow(ACES_CAM_SCALE * magnitude / (1 - magnitude), 2.38095236);
+}
+
+function acesClamp(value, max) {
+  return Math.min(max, Math.max(0, value));
+}
+
+function acesSDR(r, g, b) {
+  // Convert to AP1, apply the OCIO input range, then convert to AP0.
+  const ap1r = acesClamp(0.61309740240118837 * r + 0.33952314618410556 * g + 0.047379451414707348 * b, 1024);
+  const ap1g = acesClamp(0.070193722469581638 * r + 0.91635387905734145 * g + 0.013452398473073933 * b, 1024);
+  const ap1b = acesClamp(0.020615592882227002 * r + 0.10956977293813569 * g + 0.86981463417963978 * b, 1024);
+  const ap0r = 0.69545224135745176 * ap1r + 0.14067869647029416 * ap1g + 0.16386906217225403 * ap1b;
+  const ap0g = 0.044794563372037646 * ap1r + 0.85967111845642163 * ap1g + 0.095534318171540358 * ap1b;
+  const ap0b = -0.0055258825581135443 * ap1r + 0.0040252103059786586 * ap1g + 1.0015006722521349 * ap1b;
+
+  // Convert from AP0 to the ACES JMh color appearance space.
+  const adaptedL = acesAdapt(0.445181042 * ap0r + 0.34964928 * ap0g - 0.00112973328 * ap0b);
+  const adaptedM = acesAdapt(0.123734146 * ap0r + 0.613643706 * ap0g + 0.0563228093 * ap0b);
+  const adaptedS = acesAdapt(0.0117007261 * ap0r + 0.0280607939 * ap0g + 0.753939092 * ap0b);
+  const achromatic = 20.2588081 * adaptedL + 10.1294041 * adaptedM + 0.506470203 * adaptedS;
+  if (achromatic <= 0) return [0, 0, 0];
+
+  const originalJ = ACES_PEAK_J * Math.pow(achromatic, ACES_J_EXPONENT);
+  const opponentA = 15480 * adaptedL - 16887.2734 * adaptedM + 1407.27271 * adaptedS;
+  const opponentB = 1720 * (adaptedL + adaptedM - 2 * adaptedS);
+  const originalM = Math.sqrt(opponentA * opponentA + opponentB * opponentB);
+  let hue = opponentA === 0 ? 0 : Math.atan2(opponentB, opponentA) * ACES_DEGREES;
+  if (hue < 0) hue += 360;
+  const cosHue = Math.cos(hue * ACES_RADIANS);
+  const sinHue = Math.sin(hue * ACES_RADIANS);
+
+  let j = acesToneScale(originalJ);
+  let m = 0;
+  if (originalM > 0 && j > 0) {
+    const { reach, cusp, hues } = acesTables;
+    const integerHue = Math.floor(hue);
+    const reachM = acesMix(reach[integerHue + 1], reach[integerHue + 2], hue - integerHue);
+    m = acesCompressChroma(originalJ, originalM, j, cosHue, sinHue, reachM);
+
+    if (m > 0 && j <= ACES_PEAK_J) {
+      // The texture stores cusp samples at nonuniform hue angles.
+      let low = integerHue + 1;
+      let high = Math.min(low + 2, hues.length - 2);
+      let index = low;
+      while (low + 1 < high) {
+        if (hue > hues[index]) low = index;
+        else high = index;
+        index = (low + high) >> 1;
+      }
+      const weight = (hue - hues[high - 1]) / (hues[high] - hues[high - 1]);
+      const lower = 3 * (high - 1);
+      const upper = 3 * high;
+      const cuspJ = acesMix(cusp[lower], cusp[upper], weight);
+      const cuspM = acesMix(cusp[lower + 1], cusp[upper + 1], weight);
+      const upperGamma = acesMix(cusp[lower + 2], cusp[upper + 2], weight);
+
+      const focusJ = acesMix(cuspJ, 34.096539, Math.min(1, 1.3 - cuspJ / ACES_PEAK_J));
+      const focusThreshold = acesMix(cuspJ, ACES_PEAK_J, 0.3);
+      let focusGain = 1;
+      if (j > focusThreshold) {
+        const gain = Math.log10((ACES_PEAK_J - focusThreshold) / Math.max(0.0001, ACES_PEAK_J - j));
+        focusGain += gain * gain;
+      }
+      const slopeGain = 135 * focusGain;
+      const sourceIntersection = acesIntersectJ(j, m, focusJ, slopeGain);
+      const cuspIntersection = acesIntersectJ(cuspJ, cuspM, focusJ, slopeGain);
+      const slope = (sourceIntersection < focusJ ? sourceIntersection : ACES_PEAK_J - sourceIntersection) *
+        (sourceIntersection - focusJ) / (focusJ * slopeGain);
+      const gamutM = acesGamutBoundary(cuspJ, cuspM, upperGamma, sourceIntersection, cuspIntersection, slope);
+
+      if (gamutM > 0) {
+        const reachBoundaryM = ACES_PEAK_J * Math.pow(sourceIntersection / ACES_PEAK_J, ACES_INVERSE_J_EXPONENT) /
+          (ACES_PEAK_J / reachM - slope);
+        m = acesRemapM(m, gamutM, reachBoundaryM);
+        j = sourceIntersection + m * slope;
+      } else {
+        m = 0;
+      }
+    } else {
+      m = 0;
+    }
+  }
+
+  // Convert JMh to display RGB and encode it with the Rec.1886 gamma.
+  const a = 0.0323680304 * Math.pow(j * 0.00999999978, ACES_INVERSE_J_EXPONENT);
+  const hueA = m * cosHue;
+  const hueB = m * sinHue;
+  const l = acesUnadapt(a + 2.07657631e-05 * hueA + 1.3260621e-05 * hueB);
+  const middle = acesUnadapt(a - 4.10250432e-05 * hueA - 1.20174373e-05 * hueB);
+  const s = acesUnadapt(a - 1.01296409e-05 * hueA - 0.000290076074 * hueB);
+  return [
+    Math.pow(acesClamp(7.45048428 * l - 6.13018274 * middle - 0.0603808463 * s, 1), 1 / 2.4),
+    Math.pow(acesClamp(-1.47506738 * l + 3.11835718 * middle - 0.383369029 * s, 1), 1 / 2.4),
+    Math.pow(acesClamp(0.0106288651 * l - 0.3185727 * middle + 1.56786489 * s, 1), 1 / 2.4),
+  ];
+}
+
+// Simulate top-left-red RGGB on scene-linear RGB with a two-pixel border.
+// Reconstruct the interior from the mosaic while preserving measured values.
+function studyDemosaic(rgb, width, height, method) {
+  if (method !== 'bilinear' && method !== 'mhc') {
+    throw new RangeError(`Unknown Bayer reconstruction method: ${method}`);
+  }
+
+  const mosaic = new Float32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = y * width + x;
+      const measuredChannel = (x & 1) + (y & 1);
+      mosaic[index] = rgb[3 * index + measuredChannel];
+    }
+  }
+
+  const output = new Float32Array((width - 4) * (height - 4) * 3);
+  const mhc = method === 'mhc';
+
+  // Malvar, He and Cutler, “High-Quality Linear Interpolation for Demosaicing
+  // of Bayer-Patterned Color Images” (ICASSP 2004), Figure 2. Divide by eight.
+  // https://web.stanford.edu/class/ee367/reading/Demosaicing_ICASSP04.pdf
+  const greenAtRedOrBlue = [
+     0, 0, -1, 0,  0,
+     0, 0,  2, 0,  0,
+    -1, 2,  4, 2, -1,
+     0, 0,  2, 0,  0,
+     0, 0, -1, 0,  0,
+  ];
+  const chromaAtGreenHorizontal = [
+     0,  0, 0.5,  0,  0,
+     0, -1,   0, -1,  0,
+    -1,  4,   5,  4, -1,
+     0, -1,   0, -1,  0,
+     0,  0, 0.5,  0,  0,
+  ];
+  const redAtBlueOrBlueAtRed = [
+       0, 0, -1.5, 0,    0,
+       0, 2,    0, 2,    0,
+    -1.5, 0,    6, 0, -1.5,
+       0, 2,    0, 2,    0,
+       0, 0, -1.5, 0,    0,
+  ];
+
+  function taps(kernel, transpose = false) {
+    const result = [];
+    for (let row = 0; row < 5; row++) {
+      for (let column = 0; column < 5; column++) {
+        const weight = kernel[row * 5 + column];
+        if (weight === 0) continue;
+        const offset = transpose
+          ? (column - 2) * width + row - 2
+          : (row - 2) * width + column - 2;
+        result.push([offset, weight]);
+      }
+    }
+    return result;
+  }
+  const green = taps(greenAtRedOrBlue);
+  const horizontal = taps(chromaAtGreenHorizontal);
+  const vertical = taps(chromaAtGreenHorizontal, true);
+  const opposite = taps(redAtBlueOrBlueAtRed);
+
+  function filter(index, kernelTaps) {
+    let sum = 0;
+    for (const [offset, weight] of kernelTaps) sum += mosaic[index + offset] * weight;
+    return sum / 8;
+  }
+
+  for (let y = 2; y < height - 2; y++) {
+    for (let x = 2; x < width - 2; x++) {
+      const index = y * width + x;
+      const dest = 3 * ((y - 2) * (width - 4) + x - 2);
+      const measuredChannel = (x & 1) + (y & 1);
+      output[dest + measuredChannel] = mosaic[index];
+
+      if (measuredChannel === 1) {
+        // A green site on a red row has red neighbours on the horizontal axis.
+        const horizontalChannel = y & 1 ? 2 : 0;
+        output[dest + horizontalChannel] = mhc
+          ? filter(index, horizontal)
+          : (mosaic[index - 1] + mosaic[index + 1]) / 2;
+        output[dest + 2 - horizontalChannel] = mhc
+          ? filter(index, vertical)
+          : (mosaic[index - width] + mosaic[index + width]) / 2;
+      } else {
+        output[dest + 1] = mhc
+          ? filter(index, green)
+          : (mosaic[index - 1] + mosaic[index + 1] + mosaic[index - width] + mosaic[index + width]) / 4;
+        output[dest + 2 - measuredChannel] = mhc
+          ? filter(index, opposite)
+          : (mosaic[index - width - 1] + mosaic[index - width + 1]
+            + mosaic[index + width - 1] + mosaic[index + width + 1]) / 4;
+      }
+    }
+  }
+  return output;
+}
+
+// The crops carry the original interleaved little-endian half-float samples.
+// Keep the two canvases registered. Moving the wipe never rerenders the scene.
+document.addEventListener('DOMContentLoaded', () => {
+  const values = Float32Array.from({length:65536}, (_, bits) => {
+    const exponent = (bits >>> 10) & 31, fraction = bits & 1023;
+    return (bits & 32768 ? -1 : 1) * (exponent ? (1 + fraction / 1024) * 2 ** (exponent - 15) : fraction * 2 ** -24);
+  });
+
+  async function samples(key, file) {
+    const {w,h,border,inline,digest} = studies[key];
+    const width = w + 2 * border, height = h + 2 * border;
+    const expectedSize = width * height * 6;
+    let bytes;
+    if (inline) {
+      bytes = Uint8Array.from(atob(inline), ch => ch.charCodeAt(0)).buffer;
+    } else if (file) {
+      if (file.size !== expectedSize) throw new Error('Unexpected crop size');
+      bytes = await file.arrayBuffer();
+    } else {
+      const response = await fetch('studies/' + key + '.bin', {credentials:'omit'});
+      if (!response.ok) throw new Error('Missing crop');
+      bytes = await response.arrayBuffer();
+    }
+    if (bytes.byteLength !== expectedSize) throw new Error('Incomplete crop');
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if (Array.from(hash, byte => byte.toString(16).padStart(2,'0')).join('') !== digest) {
+      throw new Error('Unexpected image data');
+    }
+    const data = new DataView(bytes);
+    const raw = new Float32Array(width * height * 3);
+    for (let i=0; i<raw.length; i++) raw[i] = values[data.getUint16(2*i,true)];
+    if (!border) return {original:raw};
+    const original = new Float32Array(w*h*3);
+    for (let y=0; y<h; y++) {
+      const start = ((y+border)*width+border)*3;
+      original.set(raw.subarray(start,start+w*3), y*w*3);
+    }
+    return {original, bilinear:studyDemosaic(raw,width,height,'bilinear'),
+            mhc:studyDemosaic(raw,width,height,'mhc')};
+  }
+
+  function mount(figure, images) {
+    const key = figure.dataset.study;
+    const {plate,w,h} = studies[key];
+    const ui = figure.querySelector('.study-ui');
+    const frame = ui.querySelector('.study-frame');
+    const range = ui.querySelector('.wipe');
+    const choices = ui.querySelector('.study-choices');
+    const buttons = Array.from(choices.querySelectorAll('button'));
+    const exposure = ui.querySelector('.ev-line input');
+    const reading = ui.querySelector('output');
+    const option = ui.querySelector('.alternate input');
+    const full = figure.querySelector('[data-pair]');
+    const canvases = Array.from(frame.querySelectorAll('canvas'));
+    const contexts = canvases.map(c => {
+      c.width=w; c.height=h;
+      return c.getContext('2d',{alpha:false,colorSpace:'srgb'});
+    });
+    const label = figure.querySelector('strong').textContent;
+    choices.setAttribute('aria-label', label + ' views');
+    range.setAttribute('aria-label', label + ' wipe');
+    exposure.setAttribute('aria-label', label + ' exposure');
+    exposure.value = figure.dataset.ev;
+    exposure.id = key + '-ev';
+    reading.setAttribute('for',exposure.id);
+    buttons[2].textContent = figure.dataset.right;
+    if (figure.dataset.option) {
+      option.nextElementSibling.textContent = figure.dataset.option;
+      option.parentElement.hidden = false;
+    }
+
+    function reveal() {
+      const cut = range.valueAsNumber;
+      frame.style.setProperty('--cut',cut+'%');
+      frame.querySelector('.seam').hidden = cut === 0 || cut === 100;
+      range.setAttribute('aria-valuetext',cut+'% '+buttons[0].textContent+', '+(100-cut)+'% '+buttons[2].textContent);
+      const selection = cut === 100 ? 0 : cut === 0 ? 2 : 1;
+      buttons.forEach((b,n) => b.setAttribute('aria-pressed',String(n===selection)));
+    }
+    for (const button of buttons) button.addEventListener('click', () => {
+      range.value = button.dataset.at;
+      reveal();
+    });
+    range.addEventListener('input',reveal);
+
+    // Time-slice full-resolution rendering. Only the most recent pair can
+    // replace the previous one, even if the exposure slider is still moving.
+    let revision = 0;
+    async function render() {
+      const current = ++revision;
+      const ev = exposure.valueAsNumber, gain = 2 ** ev;
+      const alternate = option.checked;
+      const clip = key === 'eyepiece';
+      const left = key === 'leds' && !alternate ? images.bilinear : images.original;
+      const right = images.mhc || images.original;
+      reading.value = (ev>0?'+':'')+ev+' EV';
+      frame.setAttribute('aria-busy','true');
+      full.href = 'index.html?wipe='+full.dataset.pair+'&ev='+ev+'#'+plate;
+      const result = contexts.map(ctx => ctx.createImageData(w,h));
+      let deadline = performance.now() + 10;
+      for (let y=0; y<h; y++) {
+        if (performance.now() > deadline) {
+          await new Promise(resolve => setTimeout(resolve,0));
+          if (current !== revision) return;
+          deadline = performance.now() + 10;
+        }
+        for (let x=0; x<w; x++) {
+          const pixel = y*w+x, i = pixel*3, j = pixel*4;
+          const r=left[i], g=left[i+1], b=left[i+2];
+          const picture = pf(right[i],right[i+1],right[i+2], ev,1,.14,.35,2,0,0);
+          let comparison;
+          if (key === 'backlight') comparison = acesSDR(r*gain,g*gain,b*gain);
+          else if (clip && alternate) comparison = Math.min(r,g,b)<0 ? [1,.15,.65] : picture;
+          else if (clip) comparison = pf(Math.max(r,0),Math.max(g,0),Math.max(b,0),ev,1,.14,.35,2,0,0);
+          else if (key === 'leds') comparison = pf(r,g,b,ev,1,.14,.35,2,0,0);
+          else comparison = pf(r,g,b,ev,1,0,0,2,0,0);
+          for (let c=0; c<3; c++) {
+            result[0].data[j+c] = displayByte(comparison[c]);
+            result[1].data[j+c] = displayByte(picture[c]);
+          }
+          result[0].data[j+3] = result[1].data[j+3] = 255;
+        }
+      }
+      contexts.forEach((ctx,n) => ctx.putImageData(result[n],0,0));
+      buttons[0].textContent = alternate ? figure.dataset.other : figure.dataset.left;
+      const spot = figure.querySelector('.spot');
+      if (spot) {
+        const [x,y] = figure.dataset.sample.split(' ').map(Number);
+        const j = ((y-studies[key].y)*w + x-studies[key].x)*4;
+        spot.hidden = alternate;
+        Array.from(spot.children).forEach((patch,n) => {
+          const pixel = result[n].data.subarray(j,j+3);
+          patch.style.setProperty('--sample','rgb('+pixel.join(',')+')');
+          patch.textContent = buttons[n*2].textContent+' ('+pixel.join(', ')+')';
+        });
+      }
+      reveal();
+      frame.setAttribute('aria-busy','false');
+      figure.querySelector('.study-loader').hidden = true;
+      ui.hidden = false;
+    }
+    exposure.addEventListener('input',render);
+    option.addEventListener('change', () => {
+      if (range.valueAsNumber === 0) range.value = '50';
+      render();
+    });
+    return render();
+  }
+
+  async function load(figure, file) {
+    const key = figure.dataset.study;
+    const status = figure.querySelector('.study-loader');
+    const message = status.querySelector('span');
+    const retry = status.querySelector('button');
+    const picker = status.querySelector('input');
+    const local = location.protocol === 'file:' && !studies[key].inline;
+    retry.hidden = picker.hidden = true;
+    message.textContent = 'Loading the image…';
+    if (local) {
+      picker.onchange = () => {
+        if (picker.files[0]) load(figure, picker.files[0]);
+        picker.value = '';
+      };
+      if (!file) {
+        message.textContent = 'Open studies/' + key + '.bin from the download.';
+        picker.hidden = false;
+        return;
+      }
+    }
+    try {
+      await mount(figure, await samples(key,file));
+    } catch {
+      message.textContent = local ? 'Choose the matching studies/' + key + '.bin.' : 'The image could not be loaded.';
+      if (local) picker.hidden = false;
+      else {
+        retry.hidden = false;
+        retry.onclick = () => load(figure);
+      }
+    }
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) if (isIntersecting) {
+      observer.unobserve(target);
+      load(target);
+    }
+  },{rootMargin:'480px 0px'});
+  for (const figure of document.querySelectorAll('[data-study]')) {
+    figure.prepend(document.getElementById('study-template').content.cloneNode(true));
+    observer.observe(figure);
+  }
+});
+const clamp = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x));
+const smooth = (a, b, x) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const gaussian = x => Math.exp(-x * x);
+const palette = {
+  red: [1, .011, .004], blue: [.003, .022, 1], green: [.007, 1, .12],
+  violet: [.34, .018, 1], white: [1, 1, 1], pure: [1, 0, 0]
+};
+
+function grain(x, y) {
+  let bits = Math.imul(x + 371, 1597334677) ^ Math.imul(y + 83, 3812015801);
+  bits = Math.imul(bits ^ (bits >>> 16), 2246822519);
+  return (bits >>> 0) / 4294967296 - .5;
+}
+
+function sphere(x, y, color, noise) {
+  const u = (x - 316) / 153;
+  const v = (190 - y) / 153;
+  const r2 = u * u + v * v;
+  const edge = 1 - smooth(.986, 1.01, r2);
+  const z = Math.sqrt(Math.max(0, 1 - r2));
+  const key = Math.max(0, -.54 * u + .56 * v + .626 * z);
+  const bounce = Math.max(0, .60 * u - .61 * v + .51 * z);
+  const fleck = .97 + noise * .10 + .019 * Math.sin(x * 1.06 + y * .21) * Math.sin(y * .89);
+  const pigment = (.016 + 1.46 * key ** 1.5 + .18 * bounce ** 4) * fleck;
+  const panelX = (u + .32 + .28 * (v - .32) + .21 * (v - .32) ** 2) / .285;
+  const panelY = (v - .37 - .25 * (u + .31)) / .265;
+  const softbox = 5.2 * (1 - smooth(.57, 1.08, panelX ** 2 + panelY ** 2)) * (1 - .51 * smooth(-.95, .65, panelX));
+  const reflection = softbox + 1.6 * gaussian((u + .43) / .155) * gaussian((v - .39) / .19);
+  const rim = .52 * Math.max(0, .85 * u + .32 * v) ** 3 * (1 - z) ** 1.7;
+  const floor = smooth(251, 379, y);
+  const shadow = 1 - .78 * gaussian((x - 332) / 137) * gaussian((y - 344) / 21);
+  const studio = (.005 + .022 * gaussian((x - 191) / 234) * gaussian((y - 186) / 160) + floor * .023) * shadow;
+  const block = smooth(481, 483, x) * (1 - smooth(556, 558, x)) * smooth(235 + .12 * (x - 480), 237 + .12 * (x - 480), y) * (1 - smooth(319, 322, y));
+  const blockSide = smooth(481, 484, x) * (1 - smooth(501, 503, x));
+  const background = studio * (1 - .90 * block) + block * (.0025 + .007 * blockSide);
+  const veilCenter = 267 - .18 * (x - 320) + 10 * Math.sin((x - 82) / 86);
+  const veil = .049 * gaussian((y - veilCenter) / 37) * gaussian((x - 397) / 226) * (.79 + .17 * Math.sin(x * .044 + y * .036) + .06 * noise);
+  return [
+    background * .79 * (1 - edge) + edge * (color[0] * pigment + reflection + rim * .43) + veil * .63,
+    background * .95 * (1 - edge) + edge * (color[1] * pigment + reflection * .97 + rim * .66) + veil * .83,
+    background * 1.24 * (1 - edge) + edge * (color[2] * pigment + reflection * 1.03 + rim) + veil * 1.24
+  ];
+}
+
+function displayByte(value) {
+  const q = clamp(value);
+  const srgb = q <= .09047385 ? 12.92 * q ** 2.4 : 1.055 * q - .055;
+  return Math.round(255 * clamp(srgb));
+}
+
+{
+  const example = document.getElementById('spectral-example');
+  const blend = example.querySelector('#spectrum-blend');
+  const fraction = example.querySelector('#spectrum-fraction');
+  const rgbReading = example.querySelector('#spectrum-rgb');
+  const yReading = example.querySelector('#spectrum-y');
+  const powerReadings = example.querySelectorAll('[data-line-power]');
+  const lines = [
+    {a:1, b:0, camera:[0, 0, 1], yBar:.038},
+    {a:0, b:2, camera:[0, .5, .5], yBar:.323},
+    {a:2, b:0, camera:[.5, .5, 0], yBar:.9949501},
+    {a:0, b:1, camera:[1, 0, 0], yBar:.107},
+  ];
+  function drawSpectrum() {
+    const t = blend.valueAsNumber / 100;
+    const rgb = [0, 0, 0];
+    let relativeY = 0;
+    lines.forEach(({a, b, camera, yBar}, i) => {
+      const power = (1 - t) * a + t * b;
+      camera.forEach((weight, channel) => { rgb[channel] += power * weight; });
+      relativeY += power * yBar;
+      const reading = powerReadings[i];
+      reading.parentElement.style.setProperty('--line-power', power);
+      reading.textContent = power.toFixed(2);
+    });
+    fraction.value = `${blend.value}% B`;
+    blend.setAttribute('aria-valuetext', fraction.value);
+    rgbReading.textContent = `(${rgb.map(value => Number(value.toFixed(3))).join(', ')})`;
+    yReading.textContent = relativeY.toFixed(3);
+  }
+  blend.addEventListener('input', drawSpectrum);
+  drawSpectrum();
+  example.querySelector('.spectrum-control').hidden = false;
+}
+
+// The measured gamma 2.4 triplets are saved with the article. Its swatches
+// work offline without downloading other renderers or vendor tables.
+for (const cell of document.querySelectorAll('[data-code]')) {
+  const values = cell.dataset.code.split(' ').map(Number).map(displayByte);
+  const swatch = document.createElement('canvas');
+  swatch.width = swatch.height = 1;
+  swatch.setAttribute('aria-hidden', 'true');
+  const ctx = swatch.getContext('2d');
+  ctx.fillStyle = 'rgb(' + values.join(' ') + ')';
+  ctx.fillRect(0, 0, 1, 1);
+  cell.prepend(swatch);
+}
+
+// The green-at-red case from Malvar, He & Cutler, equations 1–3.
+{
+  const centre = document.getElementById('centre');
+  function estimateGreen() {
+    const red = centre.valueAsNumber;
+    const green = .30 + .5 * (red - .20);
+    const value = red.toFixed(2);
+    document.getElementById('red-site').textContent = value;
+    document.getElementById('centre-value').value = value;
+    document.getElementById('estimate').textContent = green.toFixed(2);
+    document.getElementById('green-math').textContent =
+      '0.30 + ½ × (' + value + ' − 0.20) = ' + green.toFixed(2);
+  }
+  centre.addEventListener('input', estimateGreen);
+  estimateGreen();
+  centre.parentElement.hidden = false;
+}
+
+// Use the exact same crop and source records on both sides.
+const gain = document.getElementById('gain');
+const reading = document.getElementById('reading');
+const panels = Array.from(document.querySelectorAll('#pair canvas'), canvas => {
+  const ctx = canvas.getContext('2d', {alpha:false, colorSpace:'srgb'});
+  return {ctx, image:ctx.createImageData(canvas.width, canvas.height)};
+});
+const {width, height} = panels[0].image;
+const records = new Float32Array(width * height * 3);
+for (let y = 0; y < height; y++) {
+  for (let x = 0; x < width; x++) {
+    const sx = x + 151, sy = y + 25;
+    records.set(sphere(sx, sy, palette.red, grain(sx, sy)), (y * width + x) * 3);
+  }
+}
+function draw() {
+  const ev = gain.valueAsNumber;
+  document.getElementById('open-wipe').href = 'index.html?wipe=base-pf&ev=' + ev;
+  reading.value = (ev > 0 ? '+' : '') + ev.toFixed(3).replace(/\.?0+$/, '') + ' EV';
+  panels.forEach(({ctx, image}, side) => {
+    for (let i = 0, j = 0; i < records.length; i += 3) {
+      const rgb = pf(records[i], records[i+1], records[i+2], ev, 1, side ? .14 : 0, side ? .35 : 0, 3, 0, 0);
+      image.data[j++] = displayByte(rgb[0]);
+      image.data[j++] = displayByte(rgb[1]);
+      image.data[j++] = displayByte(rgb[2]);
+      image.data[j++] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+  });
+}
+let frame;
+gain.addEventListener('input', () => {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(draw);
+});
+draw();
+document.getElementById('experiment').hidden = false;
+</script>
+</body>
+</html>

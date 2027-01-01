@@ -1,0 +1,44 @@
+// BDE Pictureformer 01 | Full-range Rec.709 D65 gamma 2.4 output
+// Match Input Space first. Direct keeps decoded records. Sensor Linear always uses Direct.
+DEFINE_UI_PARAMS(pf_source, Input Space, DCTLUI_COMBO_BOX, 0, { PF_SOURCE_0, PF_SOURCE_1, PF_SOURCE_2, PF_SOURCE_3, PF_SOURCE_4, PF_SOURCE_5, PF_SOURCE_6 }, { Sensor Linear, Linear Rec2020, Linear Rec709, Linear AWG3, Linear AWG4, LogC3 EI800, LogC4 })
+DEFINE_UI_PARAMS(pf_basis, Formation Basis, DCTLUI_COMBO_BOX, 0, { PF_BASIS_0, PF_BASIS_1, PF_BASIS_2, PF_BASIS_3, PF_BASIS_4 }, { Direct, Rec709, AWG3, AWG4, Rec2020 })
+DEFINE_UI_PARAMS(pf_ev, Exposure EV, DCTLUI_SLIDER_FLOAT, 0.00, -6.00, 6.00, 0.01)
+DEFINE_UI_PARAMS(pf_slope, Contrast, DCTLUI_SLIDER_FLOAT, 1.00, 0.70, 1.50, 0.01)
+DEFINE_UI_PARAMS(pf_cross, Record Mix, DCTLUI_SLIDER_FLOAT, 0.14, 0.00, 0.50, 0.01)
+DEFINE_UI_PARAMS(pf_bend, Flight, DCTLUI_SLIDER_FLOAT, 0.35, -1.00, 1.00, 0.01)
+DEFINE_UI_PARAMS(pf_view, View, DCTLUI_COMBO_BOX, 0, { PF_VIEW_0, PF_VIEW_1, PF_VIEW_2 }, { Picture, Negative Records, Toe Mask })
+
+__DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p_R, float p_G, float p_B)
+{
+    float r = p_R, g = p_G, b = p_B;
+    float v0_r = ((pf_source==5.0f)?((r<=0.149658137916f)?((r-0.092809356996f)/5.367654795273f):((_powf(10.0f,_fminf(8.0f,((r-0.385536998692f)/0.247189638319f)))-0.052272275025f)/5.555555555556f)):((pf_source==6.0f)?((r<=0.0f)?((r-0.158956336522f)/8.803033210332f):((_powf(2.0f,_fminf(34.0f,((r+0.295908392683f)/0.064795419634f)))-64.0f)/2231.82630906769f)):r));
+    float v0_g = ((pf_source==5.0f)?((g<=0.149658137916f)?((g-0.092809356996f)/5.367654795273f):((_powf(10.0f,_fminf(8.0f,((g-0.385536998692f)/0.247189638319f)))-0.052272275025f)/5.555555555556f)):((pf_source==6.0f)?((g<=0.0f)?((g-0.158956336522f)/8.803033210332f):((_powf(2.0f,_fminf(34.0f,((g+0.295908392683f)/0.064795419634f)))-64.0f)/2231.82630906769f)):g));
+    float v0_b = ((pf_source==5.0f)?((b<=0.149658137916f)?((b-0.092809356996f)/5.367654795273f):((_powf(10.0f,_fminf(8.0f,((b-0.385536998692f)/0.247189638319f)))-0.052272275025f)/5.555555555556f)):((pf_source==6.0f)?((b<=0.0f)?((b-0.158956336522f)/8.803033210332f):((_powf(2.0f,_fminf(34.0f,((b+0.295908392683f)/0.064795419634f)))-64.0f)/2231.82630906769f)):b));
+    float v1_origin = ((pf_source==5.0f)?2.0f:((pf_source==6.0f)?3.0f:((pf_source==1.0f)?4.0f:_fmaxf(0.0f,(pf_source-1.0f)))));
+    float v1_r = ((pf_basis==4.0f)?((v1_origin==3.0f)?((v0_g+(1.1194690598f*(v0_r-v0_g)))+((-0.0642734269f)*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+(0.9906881186f*(v0_r-v0_g)))+((-0.0832277747f)*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.6274038959f*(v0_r-v0_g)))+(0.0433130657f*(v0_b-v0_g))):v0_r))):((pf_basis==3.0f)?((v1_origin==4.0f)?((v0_g+(0.895474966f*(v0_r-v0_g)))+(0.0609104751f*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+(0.8892557469f*(v0_r-v0_g)))+((-0.0181538992f)*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.5658365405f*(v0_r-v0_g)))+(0.0938324608f*(v0_b-v0_g))):v0_r))):((pf_basis==2.0f)?((v1_origin==4.0f)?((v0_g+(1.0127979533f*(v0_r-v0_g)))+(0.0612466218f*(v0_b-v0_g))):((v1_origin==3.0f)?((v0_g+(1.1382212051f*(v0_r-v0_g)))+(0.0067185907f*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.6313210225f*(v0_r-v0_g)))+(0.0978782502f*(v0_b-v0_g))):v0_r))):((pf_basis==1.0f)?((v1_origin==4.0f)?((v0_g+(1.6604910021f*(v0_r-v0_g)))+((-0.0728498633f)*(v0_b-v0_g))):((v1_origin==3.0f)?((v0_g+(1.8931234427f*(v0_r-v0_g)))+((-0.112241939f)*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+(1.6175234363f*(v0_r-v0_g)))+((-0.0802368141f)*(v0_b-v0_g))):v0_r))):v0_r))));
+    float v1_g = ((pf_basis==4.0f)?((v1_origin==3.0f)?((v0_g+((-0.058484457f)*(v0_r-v0_g)))+((-0.1182504765f)*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+(0.0466322344f*(v0_r-v0_g)))+((-0.2341590862f)*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.0690972894f*(v0_r-v0_g)))+(0.0113623156f*(v0_b-v0_g))):v0_g))):((pf_basis==3.0f)?((v1_origin==4.0f)?((v0_g+(0.044505662f*(v0_r-v0_g)))+(0.10092727f*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+(0.0840832627f*(v0_r-v0_g)))+((-0.0934752193f)*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.0886256369f*(v0_r-v0_g)))+(0.1020275213f*(v0_b-v0_g))):v0_g))):((pf_basis==2.0f)?((v1_origin==4.0f)?((v0_g+((-0.0407221889f)*(v0_r-v0_g)))+(0.181040405f*(v0_b-v0_g))):((v1_origin==3.0f)?((v0_g+((-0.0955851028f)*(v0_r-v0_g)))+(0.0873565815f*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.0368199337f*(v0_r-v0_g)))+(0.1701431002f*(v0_b-v0_g))):v0_g))):((pf_basis==1.0f)?((v1_origin==4.0f)?((v0_g+((-0.1245504745f)*(v0_r-v0_g)))+((-0.0083494226f)*(v0_b-v0_g))):((v1_origin==3.0f)?((v0_g+((-0.2057003583f)*(v0_r-v0_g)))+((-0.1345571311f)*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+((-0.0705727409f)*(v0_r-v0_g)))+((-0.2640403214f)*(v0_b-v0_g))):v0_g))):v0_g))));
+    float v1_b = ((pf_basis==4.0f)?((v1_origin==3.0f)?((v0_g+(0.0015474452f*(v0_r-v0_g)))+(1.0295878836f*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+(0.0014035887f*(v0_r-v0_g)))+(1.0931984151f*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.0163914389f*(v0_r-v0_g)))+(0.8955952532f*(v0_b-v0_g))):v0_b))):((pf_basis==3.0f)?((v1_origin==4.0f)?((v0_g+(0.0f*(v0_r-v0_g)))+(0.9742229528f*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+(0.0025694496f*(v0_r-v0_g)))+(1.0589830582f*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.0177500401f*(v0_r-v0_g)))+(0.8728023391f*(v0_b-v0_g))):v0_b))):((pf_basis==2.0f)?((v1_origin==4.0f)?((v0_g+((-0.0048243323f)*(v0_r-v0_g)))+(0.9303350663f*(v0_b-v0_g))):((v1_origin==3.0f)?((v0_g+((-0.0083175125f)*(v0_r-v0_g)))+(0.9493633971f*(v0_b-v0_g))):((v1_origin==1.0f)?((v0_g+(0.0173697319f*(v0_r-v0_g)))+(0.8338410832f*(v0_b-v0_g))):v0_b))):((pf_basis==1.0f)?((v1_origin==4.0f)?((v0_g+((-0.0181507634f)*(v0_r-v0_g)))+(1.1187296614f*(v0_b-v0_g))):((v1_origin==3.0f)?((v0_g+((-0.0127057429f)*(v0_r-v0_g)))+(1.1648906187f*(v0_b-v0_g))):((v1_origin==2.0f)?((v0_g+((-0.021101728f)*(v0_r-v0_g)))+(1.2480556033f*(v0_b-v0_g))):v0_b))):v0_b))));
+    float v2_gain = _powf(2.0f,pf_ev);
+    float v2_r = (v1_r*v2_gain);
+    float v2_g = (v1_g*v2_gain);
+    float v2_b = (v1_b*v2_gain);
+    float v3_drive = _sqrtf((((_powf(_fmaxf(0.0f,v2_r),2.0f)+_powf(_fmaxf(0.0f,v2_g),2.0f))+_powf(_fmaxf(0.0f,v2_b),2.0f))/3.0f));
+    float v3_hot = (v3_drive/(v3_drive+4.0f));
+    float v3_amount = ((pf_cross*(0.25f+(2.25f*v3_hot)))/(1.0f+((1.6f*pf_cross)*v3_hot)));
+    float v3_flight = (0.68f*pf_bend);
+    float v3_r = ((pf_view==1.0f)?((v2_r<(-1e-06f))?1.0f:0.0f):(v2_r+((v3_amount*((v2_g-v2_r)+((v2_b-v2_r)*(1.0f-v3_flight))))/3.0f)));
+    float v3_g = ((pf_view==1.0f)?((v2_g<(-1e-06f))?1.0f:0.0f):(v2_g+(((v3_amount*((v2_r-v2_g)+(v2_b-v2_g)))*(1.0f+v3_flight))/3.0f)));
+    float v3_b = ((pf_view==1.0f)?((v2_b<(-1e-06f))?1.0f:0.0f):(v2_b+((v3_amount*((v2_g-v2_b)+((v2_r-v2_b)*(1.0f-v3_flight))))/3.0f)));
+    float v4_drive = _sqrtf((((_powf(_fmaxf(0.0f,v3_r),2.0f)+_powf(_fmaxf(0.0f,v3_g),2.0f))+_powf(_fmaxf(0.0f,v3_b),2.0f))/3.0f));
+    float v4_toe = ((v4_drive*pf_cross)*0.32f);
+    float v4_r = ((pf_view==1.0f)?v3_r:((pf_view==2.0f)?((v3_r<v4_toe)?1.0f:0.0f):((v3_r>=v4_toe)?v3_r:((v4_toe*v4_toe)/_fmaxf(1e-20f,((2.0f*v4_toe)-v3_r))))));
+    float v4_g = ((pf_view==1.0f)?v3_g:((pf_view==2.0f)?((v3_g<v4_toe)?1.0f:0.0f):((v3_g>=v4_toe)?v3_g:((v4_toe*v4_toe)/_fmaxf(1e-20f,((2.0f*v4_toe)-v3_g))))));
+    float v4_b = ((pf_view==1.0f)?v3_b:((pf_view==2.0f)?((v3_b<v4_toe)?1.0f:0.0f):((v3_b>=v4_toe)?v3_b:((v4_toe*v4_toe)/_fmaxf(1e-20f,((2.0f*v4_toe)-v3_b))))));
+    float v5_pr = (_powf((_fmaxf(v4_r,0.0f)/0.18f),(1.42f*pf_slope))*_powf(((v4_r/(v4_r+0.0011f))*(1.0f+(0.0011f/0.18f))),3.6f));
+    float v5_pg = (_powf((_fmaxf(v4_g,0.0f)/0.18f),(1.42f*pf_slope))*_powf(((v4_g/(v4_g+0.0011f))*(1.0f+(0.0011f/0.18f))),3.6f));
+    float v5_pb = (_powf((_fmaxf(v4_b,0.0f)/0.18f),(1.42f*pf_slope))*_powf(((v4_b/(v4_b+0.0011f))*(1.0f+(0.0011f/0.18f))),3.6f));
+    float v5_r = ((pf_view==0.0f)?_powf((v5_pr/(v5_pr+7.498039469804f)),(1.0f/2.4f)):v4_r);
+    float v5_g = ((pf_view==0.0f)?_powf((v5_pg/(v5_pg+7.498039469804f)),(1.0f/2.4f)):v4_g);
+    float v5_b = ((pf_view==0.0f)?_powf((v5_pb/(v5_pb+7.498039469804f)),(1.0f/2.4f)):v4_b);
+    return make_float3(v5_r, v5_g, v5_b);
+}

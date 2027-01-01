@@ -1,0 +1,7 @@
+* text=auto eol=lf
+exports/*.cube text eol=lf -diff linguist-generated=true
+exports/*.dctl linguist-generated=true
+exports/*.nk linguist-generated=true
+exports/*.setting linguist-generated=true
+docs/index.html linguist-generated=true
+docs/spektrafilm/*.cube text eol=lf -diff linguist-generated=true
