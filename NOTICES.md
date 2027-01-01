@@ -18,6 +18,8 @@ See the [Adobe DNG Specification patent licence](https://helpx.adobe.com/camera-
 
 ## Images and film data
 
+- The portrait and chart in the [developer screenshots](arriraw/screenshots/) and [detail crops](arriraw/figures/) are from Best Day Ever’s ALEXA 35 camera test, used with permission for this documentation. The underlying footage and the subject’s likeness are outside the software licence. The skyline screenshots use a synthetic CinemaDNG made from Greg Zaal’s [Shanghai Bund](https://polyhaven.com/a/shanghai_bund) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
 - The [five EXR studies, previews and crops](research/plates.md#credits-permissions-and-changes) retain their respective credits and terms. These include Blender Foundation's Tears of Steel under CC BY 3.0, The Junk Shop by Alex Treviño from a concept by Anaïs Maamar under CC BY, and Greg Zaal's Shanghai Bund under CC0. Keep the source credits and notices of edits with the images.
 - The [neon studies](research/neon/README.md) include adapted photographs by Sascha Eden and Daniel “koolfy” Faucon under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep attribution and the same licence for adaptations.
 - The [500T to 2383 comparison LUT](docs/spektrafilm/CHANGELOG.txt) derives from Andrea Volpato's spektrafilm profiles. Its [CC BY-SA 4.0 terms](docs/spektrafilm/SPEKTRAFILM_LICENSE.txt) and change record accompany the table. The four Pictureformer contrast LUTs are separate BDE work.
